@@ -866,12 +866,10 @@ def apply_crm_leads(df):
         n_org = int((~_pago).sum())
         crm = crm[_pago]
         # leads pagos sem o termo do lançamento na utm_campaign (ex.: bug do Meta que manda
-        # "{{campaign.name}}" sem preencher) → contam no total do lançamento, sem atribuição a campanha
+        # "{{campaign.name}}" sem preencher) → só na aba ActiveCampaign
         _tem = crm["utm_campaign"].str.lower().str.contains(termo, regex=False)
         fora = crm[~_tem]
-        crm = crm.copy()
-        for c in ["utm_campaign","utm_term","utm_content"]:
-            crm.loc[~_tem, c] = SEM_ATRIB
+        crm = crm[_tem]   # sem campanha reconhecível → fica só na aba ActiveCampaign (não entra no Meta Ads)
         cnt = crm.groupby(["date","utm_campaign","utm_term","utm_content"]).size().rename("crm").reset_index()
         cnt.columns = ["date","campaign","adset","ad","crm"]
         m = df["campaign"].astype(str).str.lower().str.contains(termo, regex=False)
@@ -900,7 +898,7 @@ def apply_crm_leads(df):
             df = pd.concat([df, pd.DataFrame(extra)], ignore_index=True)
         print(f"     CRM [{lb}]: {len(AC_DATA_LCT[lb]['raw'])} leads no total | {n_org} não meta-ads/paid (só na aba ActiveCampaign)")
         print(f"     {len(crm)} leads meta-ads/paid [{lb}] | casados c/ Meta: {int(j['crm'].sum())} | sem linha Meta (adicionados): {int(k['crm'].sum()) if len(k) else 0}"
-              + (f" | sem atribuição (contam só no total): {len(fora)}" if len(fora) else "") + (f", {sem_data} sem data" if sem_data else ""))
+              + (f" | sem campanha (só na aba ActiveCampaign): {len(fora)}" if len(fora) else "") + (f", {sem_data} sem data" if sem_data else ""))
     return df
 
 def build_ac_data(df_ac):
