@@ -62,9 +62,8 @@ LCT_META_ONLY    = ["PERPETUO-GR"]   # lançamentos sem Pesquisa/LPs/aba CRM (la
 LEADS_CRM_ABA    = {"PERPETUO-GR": "Leads Evergreen GR"}
 # gid da aba: lida por export CSV (o gviz apaga células quando a coluna mistura número e texto, ex.: telefone com "+")
 LEADS_CRM_GID    = {"PERPETUO-GR": "410615329"}
-# Taxa de resposta do telefone: coluna "Teléfono" preenchida = respondeu. Medida só a partir desta data
-# (1º dia em que o campo apareceu preenchido; antes dele nenhum lead tinha telefone).
-TEL_INICIO       = {"PERPETUO-GR": "02/12/2026"}
+# Taxa de resposta do telefone: coluna "Teléfono" preenchida = respondeu. Conta desde sempre e respeita o
+# filtro de data (o campo entrou em 02/12/2026; antes disso todos aparecem sem telefone).
 MOSTRAR_TUDO     = False             # botão "Tudo" (soma lançamentos) oculto
 LPV_LANCAMENTO   = None          # Lançamento com comparativo de LPs; None = desativa aba
 
@@ -872,7 +871,7 @@ def apply_crm_leads(df):
         AC_DATA_LCT[lb] = {"raw": [{"d": r["date"].strftime("%d/%m/%y"), "us": r["utm_source"], "um": r["utm_medium"],
                                     "uc": r["utm_campaign"], "uco": r["utm_content"], "ut": r["utm_term"], "p": int(pg), "t": int(tl)}
                                    for (_, r), pg, tl in zip(crm.iterrows(), _pago, _tel)],
-                           "tel_inicio": ((globals().get("TEL_INICIO") or {}).get(lb) if _ctel else None)}
+                           "tel": bool(_ctel)}
         if _ctel: print(f"     telefone preenchido: {int(_tel.sum())} leads")
         n_org = int((~_pago).sum())
         crm = crm[_pago]

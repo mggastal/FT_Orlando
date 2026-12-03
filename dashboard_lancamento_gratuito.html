@@ -598,7 +598,7 @@ details.desk-only{display:block!important;}
         <div class="cw" style="height:210px"><canvas id="chCrmDaily"></canvas></div>
       </div>
       <div id="crmTelSec" style="display:none">
-        <div class="sec-hd"><span data-i18n="tel_sec">Resposta do Telefone</span> <span id="crmTelNota" style="font-size:10px;font-weight:500;color:var(--muted2);text-transform:none;letter-spacing:0"></span></div>
+        <div class="sec-hd"><span data-i18n="tel_sec">Resposta do Telefone</span></div>
         <div class="krow k4 mb14" id="crmTelKpis"></div>
         <div class="cc mb14">
           <div class="cc-t" data-i18n="tel_ch_ttl">Com Telefone x Sem Telefone</div>
@@ -872,7 +872,6 @@ const TRANSLATIONS = {
     nav_crm:          'ActiveCampaign',
     crm_daily_ttl:    'Leads Reais por Dia (CRM)',
     tel_sec:          'Resposta do Telefone',
-    tel_nota:         'medido desde {d}, quando o campo passou a ser preenchido',
     tel_com:          'Com telefone',
     tel_sem:          'Sem telefone',
     tel_taxa:         'Taxa de Resposta',
@@ -1097,7 +1096,6 @@ const TRANSLATIONS = {
     nav_crm:          'ActiveCampaign',
     crm_daily_ttl:    'Leads Reales por Día (CRM)',
     tel_sec:          'Respuesta del Teléfono',
-    tel_nota:         'medido desde el {d}, cuando el campo empezó a completarse',
     tel_com:          'Con teléfono',
     tel_sem:          'Sin teléfono',
     tel_taxa:         'Tasa de Respuesta',
@@ -3145,19 +3143,16 @@ function renderCrm(){
   renderCrmUtmPanels(rowsTodos, invest);
 }
 
-// taxa de resposta do telefone (r.t=1 → tem telefone) — só lançamentos com tel_inicio
+// taxa de resposta do telefone (r.t=1 → tem telefone) — só lançamentos com coluna de telefone
 function renderCrmTel(rowsAll){
   const sec=document.getElementById('crmTelSec'); if(!sec) return;
-  const src=_acLct(), ini=src&&src.tel_inicio;
+  const src=_acLct();
   dc('chCrmTel');
-  if(!ini){ sec.style.display='none'; return; }
+  if(!src||!src.tel){ sec.style.display='none'; return; }
   sec.style.display='';
-  const [dd,mm,yy]=ini.split('/');
-  const i0=parseDayStr(dd+'/'+mm+'/'+yy.slice(2));
-  const rows=rowsAll.filter(r=>parseDayStr(r.d)>=i0);
+  const rows=rowsAll;
   const tot=rows.length, com=rows.filter(r=>r.t===1).length, sem=tot-com;
   const pc=v=>tot>0?(v/tot*100).toFixed(1).replace('.',',')+'%':'—';
-  document.getElementById('crmTelNota').textContent='· '+t('tel_nota').replace('{d}',dd+'/'+mm);
   const card=(c,l,v,s)=>`<div class="kpi" style="--kc:${c}"><div class="kpi-lbl">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`;
   document.getElementById('crmTelKpis').innerHTML=
     card('#3b82f6',t('tel_taxa'),pc(com),t('tel_taxa_sub'))+
