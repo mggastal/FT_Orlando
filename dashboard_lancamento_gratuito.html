@@ -334,6 +334,10 @@ details.desk-only{display:block!important;}
 .crm-utm-pct{font-size:9px;color:var(--muted2);min-width:30px;text-align:right;font-variant-numeric:tabular-nums;}
 .crm-utm-bar{height:5px;border-radius:3px;background:var(--accent,#B8860B);opacity:.85;min-width:3px;}
 .crm-utm-q{font-weight:700;min-width:26px;text-align:right;}
+.crm-utm-tel{min-width:104px;text-align:right;color:#16a34a;font-weight:600;font-size:10px;white-space:nowrap;}
+.crm-utm-telp{min-width:46px;text-align:right;color:var(--accent,#B8860B);font-weight:700;font-size:11px;font-variant-numeric:tabular-nums;}
+.crm-utm-row.tel .crm-utm-q{min-width:58px;white-space:nowrap;}
+@media(max-width:700px){.crm-utm-row.tel{flex-wrap:wrap;gap:4px 8px;}.crm-utm-row.tel .crm-utm-name{flex:1 0 100%;}.crm-utm-row.tel .crm-utm-bar,.crm-utm-row.tel .crm-utm-pct{display:none;}.crm-utm-row.tel .crm-utm-q,.crm-utm-row.tel .crm-utm-tel,.crm-utm-row.tel .crm-utm-telp,.crm-utm-row.tel .crm-utm-cpl{min-width:0;}}
 .crm-utm-cpl{min-width:64px;text-align:right;color:var(--muted);font-size:10px;}
 
 .lpcmp-grid{display:grid;gap:16px;grid-template-columns:1fr 1fr;}
@@ -3222,8 +3226,8 @@ function renderCrmUtmPanels(rows, invest){
   const grid=document.getElementById('crmUtmGrid');
   // recomputa contagens por UTM a partir das rows do período
   function contar(campo){
-    const m={}; rows.forEach(r=>{ const v=(r[campo]||'—'); m[v]=(m[v]||0)+1; });
-    return Object.entries(m).map(([v,q])=>({v,q})).sort((a,b)=>b.q-a.q);
+    const m={}, tl={}; rows.forEach(r=>{ const v=(r[campo]||'—'); m[v]=(m[v]||0)+1; if(r.t===1) tl[v]=(tl[v]||0)+1; });
+    return Object.entries(m).map(([v,q])=>({v,q,tel:tl[v]||0})).sort((a,b)=>b.q-a.q);
   }
   const total=rows.length||1;
   // invest por campanha e por conjunto (do Meta) p/ CPL real cruzado
@@ -3231,6 +3235,8 @@ function renderCrmUtmPanels(rows, invest){
   const investPorSet=_acInvestPorNivel('adset');
   const investPorAd=_acInvestPorNivel('ad');
 
+  const _esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const _tel=!!(_acLct()&&_acLct().tel);   // lançamento com coluna de telefone
   const _lctSrc=!!_acLct();   // base própria: conjunto/público = utm_term
   const PANELS=[
     {campo:'um',  ttl:t(_lctSrc?'crm_utm_medium_lct':'crm_utm_medium'),   icon:'📦', investMap:_lctSrc?null:investPorSet},
@@ -3253,15 +3259,16 @@ function renderCrmUtmPanels(rows, invest){
         if(inv!=null && it.q>0) cpl=`<span class="crm-utm-cpl">${fR(inv/it.q)}</span>`;
         else cpl=`<span class="crm-utm-cpl">—</span>`;
       }
-      return `<div class="crm-utm-row">
-        <span class="crm-utm-name" title="${it.v}">${it.v}</span>
+      const tel=_tel?`<span class="crm-utm-tel">${it.tel} ${t('tel_com').toLowerCase()}</span><span class="crm-utm-telp">${(it.tel/it.q*100).toFixed(1).replace('.',',')}%</span>`:'';
+      return `<div class="crm-utm-row${_tel?' tel':''}">
+        <span class="crm-utm-name" title="${_esc(it.v)}">${_esc(it.v)}</span>
         <span class="crm-utm-pct">${pctTxt}</span>
         <span class="crm-utm-bar" style="width:${Math.max(w*0.6,4)}px"></span>
-        <span class="crm-utm-q">${it.q}</span>
-        ${cpl}
+        <span class="crm-utm-q">${it.q}${_tel?' '+(it.q===1?'lead':'leads'):''}</span>
+        ${tel}${cpl}
       </div>`;
     }).join('');
-    const sub=p.investMap?`${t('crm_col_real')} · ${t('crm_col_cplreal')}`:t('crm_col_real');
+    const sub=[t('crm_col_real'),_tel?t('tel_com'):'',_tel?t('tel_taxa'):'',p.investMap?t('crm_col_cplreal'):''].filter(Boolean).join(' · ');
     return `<div class="crm-utm-card">
       <h4>${p.icon} ${p.ttl}</h4>
       <div class="utm-sub">${sub}</div>
