@@ -597,6 +597,15 @@ details.desk-only{display:block!important;}
         </div>
         <div class="cw" style="height:210px"><canvas id="chCrmDaily"></canvas></div>
       </div>
+      <div id="crmTelSec" style="display:none">
+        <div class="sec-hd"><span data-i18n="tel_sec">Resposta do Telefone</span> <span id="crmTelNota" style="font-size:10px;font-weight:500;color:var(--muted2);text-transform:none;letter-spacing:0"></span></div>
+        <div class="krow k4 mb14" id="crmTelKpis"></div>
+        <div class="cc mb14">
+          <div class="cc-t" data-i18n="tel_ch_ttl">Com Telefone x Sem Telefone</div>
+          <div class="cc-s" data-i18n="tel_ch_sub">Leads por data de entrada · % = taxa de resposta</div>
+          <div class="cw" style="height:230px"><canvas id="chCrmTel"></canvas></div>
+        </div>
+      </div>
       <div class="g2" id="crmOrigemRow">
         <div class="cc">
           <div class="cc-t" data-i18n="crm_pxo_ttl">Pago x Orgânico</div>
@@ -862,6 +871,18 @@ const TRANSLATIONS = {
     nav_vendas:       'Vendas',
     nav_crm:          'ActiveCampaign',
     crm_daily_ttl:    'Leads Reais por Dia (CRM)',
+    tel_sec:          'Resposta do Telefone',
+    tel_nota:         'medido desde {d}, quando o campo passou a ser preenchido',
+    tel_com:          'Com telefone',
+    tel_sem:          'Sem telefone',
+    tel_taxa:         'Taxa de Resposta',
+    tel_base:         'Leads',
+    tel_com_sub:      'responderam',
+    tel_sem_sub:      'não responderam',
+    tel_taxa_sub:     'com telefone ÷ leads',
+    tel_base_sub:     'pagos + orgânicos',
+    tel_ch_ttl:       'Com Telefone x Sem Telefone',
+    tel_ch_sub:       'Leads por data de entrada · % = taxa de resposta',
     crm_pxo_ttl:      'Pago x Orgânico',
     crm_pxo_sub:      'Pago = tráfego Meta Ads (utm_source meta-ads)',
     crm_utm_medium_lct: 'Mídia (utm_medium)',
@@ -1075,6 +1096,18 @@ const TRANSLATIONS = {
     nav_vendas:       'Ventas',
     nav_crm:          'ActiveCampaign',
     crm_daily_ttl:    'Leads Reales por Día (CRM)',
+    tel_sec:          'Respuesta del Teléfono',
+    tel_nota:         'medido desde el {d}, cuando el campo empezó a completarse',
+    tel_com:          'Con teléfono',
+    tel_sem:          'Sin teléfono',
+    tel_taxa:         'Tasa de Respuesta',
+    tel_base:         'Leads',
+    tel_com_sub:      'respondieron',
+    tel_sem_sub:      'no respondieron',
+    tel_taxa_sub:     'con teléfono ÷ leads',
+    tel_base_sub:     'pagados + orgánicos',
+    tel_ch_ttl:       'Con Teléfono x Sin Teléfono',
+    tel_ch_sub:       'Leads por fecha de entrada · % = tasa de respuesta',
     crm_pxo_ttl:      'Pagado x Orgánico',
     crm_pxo_sub:      'Pagado = tráfico Meta Ads (utm_source meta-ads)',
     crm_utm_medium_lct: 'Medio (utm_medium)',
@@ -3072,7 +3105,8 @@ function acRowsPeriodo(modo, crmPage){
     // orgânicos não têm campanha de tráfego, então no modo 'todos'/'organico' não filtram por isso
     if(_isPago(r)){
       if(campSel){ return campSel.has(r.uc); }
-      if(termo){ return String(r.uc||'').toLowerCase().includes(String(termo).toLowerCase()); }
+      // base própria (AC_DATA_LCT) já é só deste lançamento: não corta lead com UTM quebrada ({{campaign.name}})
+      if(termo && !(crmPage && _acLct())){ return String(r.uc||'').toLowerCase().includes(String(termo).toLowerCase()); }
     }
     return true;
   });
@@ -3106,8 +3140,44 @@ function renderCrm(){
 
   const rowsTodos=acRowsPeriodo('todos',true);   // relatório do Active = TODOS os leads (pago + orgânico)
   renderCrmDaily(rowsTodos);
+  renderCrmTel(rowsTodos);
   renderCrmOrigem(rowsTodos);
   renderCrmUtmPanels(rowsTodos, invest);
+}
+
+// taxa de resposta do telefone (r.t=1 → tem telefone) — só lançamentos com tel_inicio
+function renderCrmTel(rowsAll){
+  const sec=document.getElementById('crmTelSec'); if(!sec) return;
+  const src=_acLct(), ini=src&&src.tel_inicio;
+  dc('chCrmTel');
+  if(!ini){ sec.style.display='none'; return; }
+  sec.style.display='';
+  const [dd,mm,yy]=ini.split('/');
+  const i0=parseDayStr(dd+'/'+mm+'/'+yy.slice(2));
+  const rows=rowsAll.filter(r=>parseDayStr(r.d)>=i0);
+  const tot=rows.length, com=rows.filter(r=>r.t===1).length, sem=tot-com;
+  const pc=v=>tot>0?(v/tot*100).toFixed(1).replace('.',',')+'%':'—';
+  document.getElementById('crmTelNota').textContent='· '+t('tel_nota').replace('{d}',dd+'/'+mm);
+  const card=(c,l,v,s)=>`<div class="kpi" style="--kc:${c}"><div class="kpi-lbl">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`;
+  document.getElementById('crmTelKpis').innerHTML=
+    card('#3b82f6',t('tel_taxa'),pc(com),t('tel_taxa_sub'))+
+    card('#16a34a',t('tel_com'),fN(com),t('tel_com_sub'))+
+    card('#94a3b8',t('tel_sem'),fN(sem),t('tel_sem_sub'))+
+    card('#334155',t('tel_base'),fN(tot),t('tel_base_sub'));
+  const by={}; rows.forEach(r=>{ const b=by[r.d]||(by[r.d]=[0,0]); b[0]++; if(r.t===1) b[1]++; });
+  const days=Object.keys(by).sort((a,b)=>parseDayStr(a)-parseDayStr(b));
+  const g=aggGran({days,leads:days.map(d=>by[d][0]),leadsReais:days.map(d=>by[d][1])});
+  const T=g.leads||[], C=g.leadsReais||[], S=T.map((v,i)=>v-C[i]);
+  CH['chCrmTel']=new Chart(document.getElementById('chCrmTel'),{type:'bar',
+    data:{labels:g.days,datasets:[
+      {label:t('tel_com'),data:C,backgroundColor:'#16a34a',stack:'s',maxBarThickness:90,datalabels:{color:'#fff',font:{size:11,weight:'700'},formatter:v=>v||''}},
+      {label:t('tel_sem'),data:S,backgroundColor:'#94a3b8',stack:'s',maxBarThickness:90,borderRadius:4,datalabels:{labels:{
+        val:{color:'#fff',font:{size:11,weight:'700'},formatter:v=>v||''},
+        pct:{anchor:'end',align:'top',color:TXT(),font:{size:10,weight:'700'},formatter:(v,ctx)=>{const i=ctx.dataIndex;return T[i]>0?(C[i]/T[i]*100).toFixed(0)+'%':'';}}}}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:20}},interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{color:TXT(),font:bf,boxWidth:9,padding:8}}},
+      scales:{x:{stacked:true,ticks:{color:TXT(),font:bf},grid:{display:false}},
+              y:{stacked:true,beginAtZero:true,suggestedMax:Math.ceil(Math.max(1,...T)*1.15),ticks:{color:TXT(),font:bf,precision:0},grid:{color:GRID()}}}}});
 }
 
 function renderCrmOrigem(rows){

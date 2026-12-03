@@ -60,6 +60,11 @@ LCT_META_ONLY    = ["PERPETUO-GR"]   # lançamentos sem Pesquisa/LPs/aba CRM (la
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
 # lançamentos são ZERADOS e substituídos pela contagem do CRM casada por dia+campanha+conjunto+anúncio.
 LEADS_CRM_ABA    = {"PERPETUO-GR": "Leads Evergreen GR"}
+# gid da aba: lida por export CSV (o gviz apaga células quando a coluna mistura número e texto, ex.: telefone com "+")
+LEADS_CRM_GID    = {"PERPETUO-GR": "410615329"}
+# Taxa de resposta do telefone: coluna "Teléfono" preenchida = respondeu. Medida só a partir desta data
+# (1º dia em que o campo apareceu preenchido; antes dele nenhum lead tinha telefone).
+TEL_INICIO       = {"PERPETUO-GR": "02/12/2026"}
 MOSTRAR_TUDO     = False             # botão "Tudo" (soma lançamentos) oculto
 LPV_LANCAMENTO   = None          # Lançamento com comparativo de LPs; None = desativa aba
 
@@ -851,7 +856,9 @@ def apply_crm_leads(df):
     for lb, aba in (globals().get("LEADS_CRM_ABA") or {}).items():
         termo = _LCT_TERMO_POR_LABEL.get(lb, lb).lower()
         print(f"  Lendo leads CRM [{lb}] da aba '{aba}'...")
-        crm = pd.read_csv(sheet_url(urllib.parse.quote(aba)), dtype=str).fillna("")
+        _gid = (globals().get("LEADS_CRM_GID") or {}).get(lb)
+        _url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={_gid}" if _gid else sheet_url(urllib.parse.quote(aba))
+        crm = pd.read_csv(_url, dtype=str).fillna("")
         crm.columns = [str(c).strip().lower() for c in crm.columns]
         crm["date"] = pd.to_datetime(crm["fecha"].str.strip(), errors="coerce", dayfirst=True)
         sem_data = int(crm["date"].isna().sum())
@@ -859,10 +866,14 @@ def apply_crm_leads(df):
         for c in ["utm_source","utm_medium","utm_campaign","utm_term","utm_content"]:
             if c not in crm.columns: crm[c] = ""
             crm[c] = crm[c].str.strip()
+        _ctel = next((c for c in crm.columns if c in ("teléfono","telefono","telefone")), None)
+        _tel = crm[_ctel].str.strip().str.contains(r"\d", regex=True) if _ctel else pd.Series(False, index=crm.index)   # só sim/não; o número nunca vai p/ a página
         _pago = (crm["utm_source"].str.lower()=="meta-ads") & (crm["utm_medium"].str.lower()=="paid")
         AC_DATA_LCT[lb] = {"raw": [{"d": r["date"].strftime("%d/%m/%y"), "us": r["utm_source"], "um": r["utm_medium"],
-                                    "uc": r["utm_campaign"], "uco": r["utm_content"], "ut": r["utm_term"], "p": int(pg)}
-                                   for (_, r), pg in zip(crm.iterrows(), _pago)]}
+                                    "uc": r["utm_campaign"], "uco": r["utm_content"], "ut": r["utm_term"], "p": int(pg), "t": int(tl)}
+                                   for (_, r), pg, tl in zip(crm.iterrows(), _pago, _tel)],
+                           "tel_inicio": ((globals().get("TEL_INICIO") or {}).get(lb) if _ctel else None)}
+        if _ctel: print(f"     telefone preenchido: {int(_tel.sum())} leads")
         n_org = int((~_pago).sum())
         crm = crm[_pago]
         # leads pagos sem o termo do lançamento na utm_campaign (ex.: bug do Meta que manda
