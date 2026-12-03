@@ -602,7 +602,7 @@ details.desk-only{display:block!important;}
         <div class="krow k4 mb14" id="crmTelKpis"></div>
         <div class="cc mb14">
           <div class="cc-t" data-i18n="tel_ch_ttl">Com Telefone x Sem Telefone</div>
-          <div class="cc-s" data-i18n="tel_ch_sub">Leads por data de entrada · % = taxa de resposta</div>
+          <div class="cc-s" data-i18n="tel_ch_sub">Leads por data de entrada (barras) · Taxa de resposta (linha)</div>
           <div class="cw" style="height:230px"><canvas id="chCrmTel"></canvas></div>
         </div>
       </div>
@@ -881,7 +881,7 @@ const TRANSLATIONS = {
     tel_taxa_sub:     'com telefone ÷ leads',
     tel_base_sub:     'pagos + orgânicos',
     tel_ch_ttl:       'Com Telefone x Sem Telefone',
-    tel_ch_sub:       'Leads por data de entrada · % = taxa de resposta',
+    tel_ch_sub:       'Leads por data de entrada (barras) · Taxa de resposta (linha)',
     crm_pxo_ttl:      'Pago x Orgânico',
     crm_pxo_sub:      'Pago = tráfego Meta Ads (utm_source meta-ads)',
     crm_utm_medium_lct: 'Mídia (utm_medium)',
@@ -1105,7 +1105,7 @@ const TRANSLATIONS = {
     tel_taxa_sub:     'con teléfono ÷ leads',
     tel_base_sub:     'pagados + orgánicos',
     tel_ch_ttl:       'Con Teléfono x Sin Teléfono',
-    tel_ch_sub:       'Leads por fecha de entrada · % = tasa de respuesta',
+    tel_ch_sub:       'Leads por fecha de entrada (barras) · Tasa de respuesta (línea)',
     crm_pxo_ttl:      'Pagado x Orgánico',
     crm_pxo_sub:      'Pagado = tráfico Meta Ads (utm_source meta-ads)',
     crm_utm_medium_lct: 'Medio (utm_medium)',
@@ -3163,16 +3163,20 @@ function renderCrmTel(rowsAll){
   const days=Object.keys(by).sort((a,b)=>parseDayStr(a)-parseDayStr(b));
   const g=aggGran({days,leads:days.map(d=>by[d][0]),leadsReais:days.map(d=>by[d][1])});
   const T=g.leads||[], C=g.leadsReais||[], S=T.map((v,i)=>v-C[i]);
+  const P=T.map((v,k)=>v>0?+(C[k]/v*100).toFixed(1):null);   // taxa de resposta (linha, eixo próprio à direita)
+  const mxP=Math.max(10,...P.map(v=>v||0));
   CH['chCrmTel']=new Chart(document.getElementById('chCrmTel'),{type:'bar',
     data:{labels:g.days,datasets:[
-      {label:t('tel_com'),data:C,backgroundColor:'#16a34a',stack:'s',maxBarThickness:90,datalabels:{color:'#fff',font:{size:11,weight:'700'},formatter:v=>v||''}},
-      {label:t('tel_sem'),data:S,backgroundColor:'#94a3b8',stack:'s',maxBarThickness:90,borderRadius:4,datalabels:{labels:{
-        val:{color:'#fff',font:{size:11,weight:'700'},formatter:v=>v||''},
-        pct:{anchor:'end',align:'top',color:TXT(),font:{size:10,weight:'700'},formatter:(v,ctx)=>{const i=ctx.dataIndex;return T[i]>0?(C[i]/T[i]*100).toFixed(0)+'%':'';}}}}}]},
+      {type:'line',label:t('tel_taxa'),data:P,yAxisID:'y2',order:0,borderColor:'#ea580c',backgroundColor:'#ea580c',borderWidth:2.5,pointRadius:4,tension:.25,spanGaps:true,
+        datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]>0,anchor:'end',align:'top',offset:4,color:'#fff',backgroundColor:'#ea580c',borderRadius:4,padding:{top:2,bottom:2,left:5,right:5},font:{size:10,weight:'700'},formatter:v=>Math.round(v)+'%'}},
+      {label:t('tel_com'),data:C,backgroundColor:'#16a34a',stack:'s',order:1,maxBarThickness:90,datalabels:{color:'#fff',font:{size:11,weight:'700'},formatter:v=>v||''}},
+      {label:t('tel_sem'),data:S,backgroundColor:'#94a3b8',stack:'s',order:1,maxBarThickness:90,borderRadius:4,datalabels:{color:'#fff',font:{size:11,weight:'700'},formatter:v=>v||''}}]},
     options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:20}},interaction:{mode:'index',intersect:false},
-      plugins:{legend:{position:'bottom',labels:{color:TXT(),font:bf,boxWidth:9,padding:8}}},
+      plugins:{legend:{position:'bottom',labels:{color:TXT(),font:bf,boxWidth:9,padding:8}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.dataset.yAxisID==='y2'?(c.parsed.y==null?'—':String(c.parsed.y).replace('.',',')+'%'):c.parsed.y)}}},
       scales:{x:{stacked:true,ticks:{color:TXT(),font:bf},grid:{display:false}},
-              y:{stacked:true,beginAtZero:true,suggestedMax:Math.ceil(Math.max(1,...T)*1.15),ticks:{color:TXT(),font:bf,precision:0},grid:{color:GRID()}}}}});
+              y:{stacked:true,beginAtZero:true,suggestedMax:Math.ceil(Math.max(1,...T)*1.15),ticks:{color:TXT(),font:bf,precision:0},grid:{color:GRID()}},
+              y2:{position:'right',min:0,max:Math.min(100,Math.ceil(mxP*1.25/10)*10),ticks:{color:'#ea580c',font:bf,callback:v=>v+'%'},grid:{display:false}}}}});
 }
 
 function renderCrmOrigem(rows){
