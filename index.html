@@ -334,10 +334,15 @@ details.desk-only{display:block!important;}
 .crm-utm-pct{font-size:9px;color:var(--muted2);min-width:30px;text-align:right;font-variant-numeric:tabular-nums;}
 .crm-utm-bar{height:5px;border-radius:3px;background:var(--accent,#B8860B);opacity:.85;min-width:3px;}
 .crm-utm-q{font-weight:700;min-width:26px;text-align:right;}
-.crm-utm-tel{min-width:104px;text-align:right;color:#16a34a;font-weight:600;font-size:10px;white-space:nowrap;}
-.crm-utm-telp{min-width:46px;text-align:right;color:var(--accent,#B8860B);font-weight:700;font-size:11px;font-variant-numeric:tabular-nums;}
-.crm-utm-row.tel .crm-utm-q{min-width:58px;white-space:nowrap;}
-@media(max-width:700px){.crm-utm-row.tel{flex-wrap:wrap;gap:4px 8px;}.crm-utm-row.tel .crm-utm-name{flex:1 0 100%;}.crm-utm-row.tel .crm-utm-bar,.crm-utm-row.tel .crm-utm-pct{display:none;}.crm-utm-row.tel .crm-utm-q,.crm-utm-row.tel .crm-utm-tel,.crm-utm-row.tel .crm-utm-telp,.crm-utm-row.tel .crm-utm-cpl{min-width:0;}}
+.tel-tw{overflow-x:auto;}
+.tel-t{width:100%;border-collapse:collapse;min-width:560px;font-size:11px;}
+.tel-t th{font-size:9px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700;padding:6px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
+.tel-t td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.tel-t tr:last-child td{border-bottom:none;}
+.tel-t th:first-child,.tel-t td:first-child{text-align:left;padding-left:0;}
+.tel-t td:first-child{font-weight:600;white-space:normal;overflow-wrap:anywhere;min-width:150px;}
+.tel-t th:not(:first-child),.tel-t td:not(:first-child){width:84px;}
+.tel-t .pq{font-size:9px;color:var(--muted2);font-weight:500;margin-left:5px;}
 .crm-utm-cpl{min-width:64px;text-align:right;color:var(--muted);font-size:10px;}
 
 .lpcmp-grid{display:grid;gap:16px;grid-template-columns:1fr 1fr;}
@@ -603,7 +608,7 @@ details.desk-only{display:block!important;}
       </div>
       <div id="crmTelSec" style="display:none">
         <div class="sec-hd"><span data-i18n="tel_sec">Resposta do Telefone</span></div>
-        <div class="krow k4 mb14" id="crmTelKpis"></div>
+        <div class="krow k5 mb14" id="crmTelKpis"></div>
         <div class="cc mb14">
           <div class="cc-t" data-i18n="tel_ch_ttl">Com Telefone x Sem Telefone</div>
           <div class="cc-s" data-i18n="tel_ch_sub">Leads por data de entrada (barras) · Taxa de resposta (linha)</div>
@@ -879,6 +884,9 @@ const TRANSLATIONS = {
     tel_com:          'Com telefone',
     tel_sem:          'Sem telefone',
     tel_taxa:         'Taxa de Resposta',
+    tel_col_tx:       '% Telefone',
+    tel_cpl:          'CPL c/ Telefone',
+    tel_cpl_sub:      'Invest. ÷ leads pagos com telefone',
     tel_base:         'Leads',
     tel_com_sub:      'responderam',
     tel_sem_sub:      'não responderam',
@@ -1103,6 +1111,9 @@ const TRANSLATIONS = {
     tel_com:          'Con teléfono',
     tel_sem:          'Sin teléfono',
     tel_taxa:         'Tasa de Respuesta',
+    tel_col_tx:       '% Teléfono',
+    tel_cpl:          'CPL c/ Teléfono',
+    tel_cpl_sub:      'Inversión ÷ leads pagados con teléfono',
     tel_base:         'Leads',
     tel_com_sub:      'respondieron',
     tel_sem_sub:      'no respondieron',
@@ -3147,6 +3158,24 @@ function renderCrm(){
   renderCrmUtmPanels(rowsTodos, invest);
 }
 
+// painel por origem com telefone: tabela com cabeçalho, ordenável
+const _telSort={}; let _telArgs=null;
+function _telSortBy(campo,k){ const o=_telSort[campo]||{k:'q',d:-1}; _telSort[campo]=o.k===k?{k,d:-o.d}:{k,d:(k==='v'||k==='cpl'||k==='cpt')?1:-1}; renderCrmUtmPanels(..._telArgs); }
+function _telPainel(p,items,total,esc){
+  const {k,d}=_telSort[p.campo]||{k:'q',d:-1};
+  const R=items.map(it=>{
+    const inv=p.investMap?(p.investMap[it.v]!=null?p.investMap[it.v]:_matchInvest(p.investMap,it.v)):null;
+    return {...it,tx:it.tel/it.q*100,cpl:inv!=null?inv/it.q:null,cpt:inv!=null&&it.tel>0?inv/it.tel:null};
+  });
+  R.sort((a,b)=>{const x=a[k],y=b[k]; if(x==null&&y==null) return b.q-a.q; if(x==null) return 1; if(y==null) return -1; return ((typeof x==='string'?x.localeCompare(y):x-y)*d)||(b.q-a.q);});
+  const C=[['v',p.ttl],['q',t('tel_base')],['tel',t('tel_com')],['tx',t('tel_col_tx')]];
+  if(p.investMap) C.push(['cpl','CPL'],['cpt',t('tel_cpl')]);
+  const head=C.map(([ck,l],i)=>`<th onclick="_telSortBy('${p.campo}','${ck}')">${i?l:p.icon+' '+l}${ck===k?(d<0?' ▼':' ▲'):''}</th>`).join('');
+  const m=v=>v==null?'—':fR(v);
+  const body=R.map(o=>`<tr><td>${esc(o.v)}</td><td><b>${fN(o.q)}</b><span class="pq">${(o.q/total*100).toFixed(0)}%</span></td><td style="color:#16a34a;font-weight:700">${fN(o.tel)}</td><td style="color:var(--accent,#B8860B);font-weight:700">${o.tx.toFixed(1).replace('.',',')}%</td>${p.investMap?`<td>${m(o.cpl)}</td><td>${m(o.cpt)}</td>`:''}</tr>`).join('');
+  return `<div class="crm-utm-card"><div class="tel-tw"><table class="tel-t"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+
 // taxa de resposta do telefone (r.t=1 → tem telefone) — só lançamentos com coluna de telefone
 function renderCrmTel(rowsAll){
   const sec=document.getElementById('crmTelSec'); if(!sec) return;
@@ -3155,14 +3184,15 @@ function renderCrmTel(rowsAll){
   if(!src||!src.tel){ sec.style.display='none'; return; }
   sec.style.display='';
   const rows=rowsAll;
-  const tot=rows.length, com=rows.filter(r=>r.t===1).length, sem=tot-com;
+  const tot=rows.length, com=rows.filter(r=>r.t===1).length, sem=tot-com, comPago=rows.filter(r=>r.t===1&&_isPago(r)).length;
   const pc=v=>tot>0?(v/tot*100).toFixed(1).replace('.',',')+'%':'—';
   const card=(c,l,v,s)=>`<div class="kpi" style="--kc:${c}"><div class="kpi-lbl">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`;
   document.getElementById('crmTelKpis').innerHTML=
     card('#3b82f6',t('tel_taxa'),pc(com),t('tel_taxa_sub'))+
     card('#16a34a',t('tel_com'),fN(com),t('tel_com_sub'))+
     card('#94a3b8',t('tel_sem'),fN(sem),t('tel_sem_sub'))+
-    card('#334155',t('tel_base'),fN(tot),t('tel_base_sub'));
+    card('#334155',t('tel_base'),fN(tot),t('tel_base_sub'))+
+    card('#B8860B',t('tel_cpl'),comPago>0?fR(acInvestPeriodo()/comPago):'—',t('tel_cpl_sub'));
   const by={}; rows.forEach(r=>{ const b=by[r.d]||(by[r.d]=[0,0]); b[0]++; if(r.t===1) b[1]++; });
   const days=Object.keys(by).sort((a,b)=>parseDayStr(a)-parseDayStr(b));
   const g=aggGran({days,leads:days.map(d=>by[d][0]),leadsReais:days.map(d=>by[d][1])});
@@ -3223,6 +3253,7 @@ function renderCrmDaily(rows){
 }
 
 function renderCrmUtmPanels(rows, invest){
+  _telArgs=[rows,invest];
   const grid=document.getElementById('crmUtmGrid');
   // recomputa contagens por UTM a partir das rows do período
   function contar(campo){
@@ -3248,6 +3279,7 @@ function renderCrmUtmPanels(rows, invest){
   grid.innerHTML=PANELS.map(p=>{
     const items=contar(p.campo);
     if(!items.length||(items.length===1&&items[0].v==='—')) return '';
+    if(_tel) return _telPainel(p,items,total,_esc);
     const max=Math.max(...items.map(i=>i.q));
     const linhas=items.map(it=>{
       const w=Math.round(it.q/max*100);
@@ -3259,16 +3291,15 @@ function renderCrmUtmPanels(rows, invest){
         if(inv!=null && it.q>0) cpl=`<span class="crm-utm-cpl">${fR(inv/it.q)}</span>`;
         else cpl=`<span class="crm-utm-cpl">—</span>`;
       }
-      const tel=_tel?`<span class="crm-utm-tel">${it.tel} ${t('tel_com').toLowerCase()}</span><span class="crm-utm-telp">${(it.tel/it.q*100).toFixed(1).replace('.',',')}%</span>`:'';
-      return `<div class="crm-utm-row${_tel?' tel':''}">
+      return `<div class="crm-utm-row">
         <span class="crm-utm-name" title="${_esc(it.v)}">${_esc(it.v)}</span>
         <span class="crm-utm-pct">${pctTxt}</span>
         <span class="crm-utm-bar" style="width:${Math.max(w*0.6,4)}px"></span>
-        <span class="crm-utm-q">${it.q}${_tel?' '+(it.q===1?'lead':'leads'):''}</span>
-        ${tel}${cpl}
+        <span class="crm-utm-q">${it.q}</span>
+        ${cpl}
       </div>`;
     }).join('');
-    const sub=[t('crm_col_real'),_tel?t('tel_com'):'',_tel?t('tel_taxa'):'',p.investMap?t('crm_col_cplreal'):''].filter(Boolean).join(' · ');
+    const sub=p.investMap?`${t('crm_col_real')} · ${t('crm_col_cplreal')}`:t('crm_col_real');
     return `<div class="crm-utm-card">
       <h4>${p.icon} ${p.ttl}</h4>
       <div class="utm-sub">${sub}</div>
