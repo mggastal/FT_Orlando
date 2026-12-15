@@ -39,6 +39,7 @@ COR_ACENTO       = "#B8860B"
 LANCAMENTO_CODS  = [
     ("PERPETUO-GR", "PERPETUO-GR", True),   # 3º campo True = EM CURSO (marcação + default). Perpétuo: só Meta Ads
     ("GR14",      "GR14",      False),
+    ("DISTRIBUIÇÃO", "ENGAJAMENTO", False),   # campanhas de envolvimento (Perfil / Interações): página própria
     # Ocultos por ora — descomente para trazer de volta o botão do lançamento:
     # ("VSL",       "VSL"),
     # ("HUB4C",     "HUB_4C"),
@@ -55,6 +56,7 @@ USAR_PESQUISA    = True            # False = oculta aba Pesquisa
 USAR_VENDAS      = False           # False = oculta aba Vendas
 USAR_AC          = True            # True = ativa aba ActiveCampaign (CRM) + cruzamento UTM
 USAR_CRIPUB      = True              # aba "Criativos & Públicos" (soma por nome entre campanhas, estilo Sérgio)
+LCT_DISTRIB      = ["DISTRIBUIÇÃO"]   # lançamentos de distribuição/envolvimento: só a página "Distribuição"
 LCT_META_ONLY    = ["PERPETUO-GR"]   # lançamentos sem Pesquisa/LPs/aba CRM (layout enxuto)
 # Leads do CRM no lugar dos leads do Meta: {label: aba}. A aba tem 1 linha por lead
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
@@ -205,8 +207,16 @@ def load_meta():
         "Action Leads":"leads_native",
         "Action Omni Initiated Checkout":"checkout",
         "Action Omni Purchase":"purchases",
-        "Action Value Omni Purchase":"purchase_value"
+        "Action Value Omni Purchase":"purchase_value",
+        "Action Post Engagement":"post_eng","Action Post Shares":"shares","Action Post Comments":"comments",
+        "Action Post Save (Onsite Conversion)":"saves","Video Thruplay Watched Actions":"thruplay",
+        "Video 25 Percent Watched Actions":"v25","Video 50 Percent Watched Actions":"v50",
+        "Video 75 Percent Watched Actions":"v75","Video 100 Percent Watched Actions":"v100",
+        "Instagram Profile Visits":"ig_visits"
     })
+    for c in DIST_COLS:
+        if c not in df.columns: df[c]=0
+        df[c]=to_num(df[c])
     df["date"]=pd.to_datetime(df["date"],errors="coerce")
     df=df.dropna(subset=["date"])
     if DATA_MINIMA:
@@ -345,6 +355,35 @@ def meta_raw(df):
             "lc":int(r["link_clicks"]),"pv":int(r["page_view"])
         })
     return rows
+
+DIST_COLS=["post_eng","shares","comments","saves","thruplay","v25","v50","v75","v100","ig_visits"]
+
+def build_distrib(df, img_dir):
+    """Base diária por anúncio das campanhas de distribuição/envolvimento.
+      combos: [camp, adset, ad, thumb, status]
+      rows:   [day_idx, combo_idx, spend, imp, link_clicks, post_eng, ig_visits, thruplay, v25, v50, v75, v100, saves, shares, comments]"""
+    if not LCT_DISTRIB: return None
+    d=df[df["lct_codes"].apply(lambda c: any(x in c for x in LCT_DISTRIB))].copy()
+    if d.empty: return None
+    _, _, ad_status = build_status_maps(d)
+    thumb_url={}
+    if "thumb" in d.columns:
+        for _,r in d[d["thumb"].notna()&(d["thumb"].astype(str)!="nan")].iterrows():
+            k=(str(r["campaign"]),str(r["adset"]),str(r["ad"]))
+            if k not in thumb_url: thumb_url[k]=str(r["thumb"])
+    num=["spend","impressions","link_clicks","post_eng","ig_visits","thruplay","v25","v50","v75","v100","saves","shares","comments"]
+    agg=d.groupby(["date","campaign","adset","ad"])[num].sum().reset_index().sort_values("date")
+    combos=[]; cidx={}; days=[]; didx={}; rows=[]
+    for _,r in agg.iterrows():
+        k=(str(r["campaign"]),str(r["adset"]),str(r["ad"]))
+        if all(float(r[c])==0 for c in num): continue
+        if k not in cidx:
+            cidx[k]=len(combos)
+            combos.append([k[0],k[1],k[2],download_thumb(thumb_url.get(k,""),img_dir),ad_status.get(k,"")])
+        ds=r["date"].strftime("%d/%m/%y")
+        if ds not in didx: didx[ds]=len(days); days.append(ds)
+        rows.append([didx[ds],cidx[k],round(float(r["spend"]),2)]+[int(r[c]) for c in num[1:]])
+    return {"days":days,"combos":combos,"rows":rows}
 
 def build_cripub(df, img_dir):
     """Base diária no nível anúncio, codificada em dicionários p/ ficar compacta.
@@ -1061,7 +1100,7 @@ def build_lpv_data(df):
     return result
 
 
-def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, lpv_data=None, vendas_data=None, ac_data=None, cripub=None):
+def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, lpv_data=None, vendas_data=None, ac_data=None, cripub=None, distrib=None):
     html=Path(tpl).read_text(encoding="utf-8")
     html=replace_js_const(html,"META_KPIS",       meta_k)
     html=replace_js_const(html,"META_DAILY",       meta_d)
@@ -1082,6 +1121,8 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"LANCAMENTO_EM_CURSO", LANCAMENTO_EM_CURSO)
     html=replace_js_const(html,"MOSTRAR_VENDAS",  MOSTRAR_VENDAS)
     html=replace_js_const(html,"LCT_META_ONLY",   LCT_META_ONLY)
+    html=replace_js_const(html,"LCT_DISTRIB",     LCT_DISTRIB)
+    html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
     html=replace_js_const(html,"AC_DATA_LCT",     AC_DATA_LCT)
     html=replace_js_const(html,"CRIPUB",          cripub if (USAR_CRIPUB and cripub) else False)
     html=replace_js_const(html,"MOSTRAR_TUDO",    MOSTRAR_TUDO)
@@ -1200,7 +1241,9 @@ def main():
     _df_cp = df_meta[~df_meta["sem_atrib"].fillna(False).astype(bool)] if "sem_atrib" in df_meta.columns else df_meta
     cripub=build_cripub(_df_cp,img_dir) if USAR_CRIPUB else None
     if cripub: print(f"  ✓ Criativos & Públicos: {len(cripub['ads'])} criativos | {len(cripub['adsets'])} públicos | {len(cripub['rows'])} linhas")
-    html=inject_all(TEMPLATE_FILE,m_k,m_d,m_dc,m_raw,m_t,m_bd,pes,lpv_data,vendas_data,ac_data,cripub)
+    distrib=build_distrib(df_meta,img_dir)
+    if distrib: print(f"  ✓ Distribuição: {len(distrib['combos'])} veiculações | {len(distrib['rows'])} linhas")
+    html=inject_all(TEMPLATE_FILE,m_k,m_d,m_dc,m_raw,m_t,m_bd,pes,lpv_data,vendas_data,ac_data,cripub,distrib)
     Path(OUTPUT_FILE).write_text(html,encoding="utf-8")
     print(f"  ✓ {OUTPUT_FILE} ({len(html)//1024}KB)")
 

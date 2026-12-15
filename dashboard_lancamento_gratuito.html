@@ -335,6 +335,17 @@ details.desk-only{display:block!important;}
 .crm-utm-bar{height:5px;border-radius:3px;background:var(--accent,#B8860B);opacity:.85;min-width:3px;}
 .crm-utm-q{font-weight:700;min-width:26px;text-align:right;}
 .tel-tw{overflow-x:auto;}
+.ds-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.ds-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font:600 11px 'DM Sans',sans-serif;cursor:pointer;}
+.ds-chip.on{background:var(--acc,#B8860B);border-color:var(--acc,#B8860B);color:#fff;}
+.ds-note{font-size:11px;color:var(--muted);margin:-4px 0 14px;}
+.ds-sel{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:3px 6px;font:500 11px 'DM Sans',sans-serif;}
+.ds-t{min-width:980px;}
+.ds-t td:first-child{min-width:190px;}
+.ds-t .ds-n{display:flex;align-items:center;gap:8px;}
+.ds-t .cp-th{width:34px;height:42px;flex:0 0 auto;}
+.ds-t th.on{color:var(--text);}
+@media(max-width:1100px){#page-distrib .k5{grid-template-columns:repeat(2,1fr);}}
 .tel-t{width:100%;border-collapse:collapse;min-width:560px;font-size:11px;}
 .tel-t th{font-size:9px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700;padding:6px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
 .tel-t td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums;}
@@ -416,8 +427,9 @@ details.desk-only{display:block!important;}
     <div><div class="logo-name" id="sbNome">Dashboard</div></div>
   </div>
   <nav class="sb-nav">
-    <button class="sb-item active" onclick="goPage('meta',this)"><span class="ico">🎯</span><span data-i18n="nav_meta">Meta Ads</span></button>
-    <button class="sb-item" onclick="goPage('diario',this)"><span class="ico">📈</span><span data-i18n="nav_diario">Métricas Diárias</span></button>
+    <button class="sb-item active" id="sbMeta" onclick="goPage('meta',this)"><span class="ico">🎯</span><span data-i18n="nav_meta">Meta Ads</span></button>
+    <button class="sb-item" id="sbDiario" onclick="goPage('diario',this)"><span class="ico">📈</span><span data-i18n="nav_diario">Métricas Diárias</span></button>
+    <button class="sb-item" id="sbDistrib" style="display:none" onclick="goPage('distrib',this)"><span class="ico">📣</span><span data-i18n="nav_distrib">Distribuição</span></button>
     <button class="sb-item" id="sbCripub" onclick="goPage('cripub',this)"><span class="ico">🎬</span><span data-i18n="nav_cripub">Criativos &amp; Públicos</span></button>
     <button class="sb-item" id="sbPesquisa" onclick="goPage('pesquisa',this)"><span class="ico">🔍</span><span data-i18n="nav_pesquisa">Pesquisa</span></button>
     <button class="sb-item" id="sbLp" onclick="goPage('lp',this)"><span class="ico">⚖️</span><span data-i18n="nav_lp">Comparar LPs</span></button>
@@ -468,6 +480,36 @@ details.desk-only{display:block!important;}
   </div>
 
   <div class="content">
+
+    <!-- DISTRIBUIÇÃO / ENVOLVIMENTO -->
+    <div class="page-section" id="page-distrib">
+      <div class="ds-bar" id="dsCampBar"></div>
+      <div class="krow k5" id="dsKpis1"></div>
+      <div class="krow k5" id="dsKpis2"></div>
+      <div class="ds-note" data-i18n="ds_nota_seg">Seguidores: o Meta não envia esse dado pela integração. Visitas ao perfil é o indicador mais próximo.</div>
+      <div class="cc mb14">
+        <div class="cc-t" data-i18n="ds_camp_ttl">Por campanha</div>
+        <div class="tel-tw"><table class="tel-t ds-t" id="dsCampTbl"></table></div>
+      </div>
+      <div class="g2 mb14">
+        <div class="cc">
+          <div class="cc-t" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span data-i18n="ds_diario_ttl">Evolução diária</span>
+            <select class="ds-sel" id="dsMetric" onchange="renderDistrib()"></select></div>
+          <div class="cc-s" data-i18n="ds_diario_sub">Volume (barras) · custo por resultado (linha)</div>
+          <div class="cw" style="height:250px"><canvas id="chDsDaily"></canvas></div>
+        </div>
+        <div class="cc">
+          <div class="cc-t" data-i18n="ds_ret_ttl">Retenção dos vídeos</div>
+          <div class="cc-s" data-i18n="ds_ret_sub">% das impressões que assistiram cada parte do vídeo</div>
+          <div class="cw" style="height:250px"><canvas id="chDsRet"></canvas></div>
+        </div>
+      </div>
+      <div class="cc">
+        <div class="cc-t" data-i18n="ds_cri_ttl">Performance por criativo</div>
+        <div class="cc-s" data-i18n="ds_cri_sub">soma do criativo nas campanhas selecionadas · clique no cabeçalho p/ ordenar</div>
+        <div class="tel-tw"><table class="tel-t ds-t" id="dsCriTbl"></table></div>
+      </div>
+    </div>
 
     <!-- CRIATIVOS & PÚBLICOS -->
     <div class="page-section" id="page-cripub">
@@ -694,6 +736,9 @@ const AC_DATA = null;
 const AC_DATA_LCT = {};   // {lançamento: {raw:[...]}} → aba ActiveCampaign de lançamentos com leads do CRM próprios
 function _acLct(){ return (typeof AC_DATA_LCT!=='undefined' && AC_DATA_LCT && AC_DATA_LCT[filtroAtivo]) || null; }
 const CRIPUB = null;
+const LCT_DISTRIB = [];   // lançamentos de distribuição/envolvimento (página própria)
+const DISTRIB = null;
+function _distrib(){ return Array.isArray(LCT_DISTRIB) && LCT_DISTRIB.includes(filtroAtivo); }
 const LCT_META_ONLY = [];   // lançamentos sem CRM/Pesquisa/LPs (só Meta Ads)
 const MOSTRAR_TUDO = true;  // botão "Tudo" na barra de lançamentos
 function _metaOnly(){ return Array.isArray(LCT_META_ONLY) && LCT_META_ONLY.includes(filtroAtivo); }
@@ -1190,6 +1235,25 @@ const TRANSLATIONS = {
     vd_sem_reg:       '(sin registro)',
   }
 };
+
+Object.assign(TRANSLATIONS.PT,{nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
+  ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
+  ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
+  ds_sub_inv:'Meta Ads',ds_sub_imp:'CPM',ds_sub_vis:'Instagram',ds_sub_eng:'interações com o post',ds_sub_tp:'15s ou vídeo completo',ds_sub_v75:'assistiram 75% do vídeo',
+  ds_nota_seg:'Seguidores: o Meta não envia esse dado pela integração. Visitas ao perfil é o indicador mais próximo.',
+  ds_camp_ttl:'Por campanha',ds_diario_ttl:'Evolução diária',ds_diario_sub:'Volume (barras) · custo por resultado (linha)',
+  ds_ret_ttl:'Retenção dos vídeos',ds_ret_sub:'% das impressões que assistiram cada parte do vídeo',
+  ds_cri_ttl:'Performance por criativo',ds_cri_sub:'soma do criativo nas campanhas selecionadas · clique no cabeçalho p/ ordenar',
+  ds_campanha:'Campanha',ds_criativo:'Criativo',ds_total:'Total',ds_custo:'Custo'});
+Object.assign(TRANSLATIONS.ES,{nav_distrib:'Distribución',ds_todas:'Todas',ds_inv:'Inversión',ds_imp:'Impresiones',ds_cpm:'CPM',
+  ds_vis:'Visitas al perfil',ds_cvis:'Coste / visita',ds_eng:'Interacciones',ds_ceng:'Coste / interacción',ds_tp:'ThruPlays',ds_ctp:'Coste / ThruPlay',
+  ds_v75:'Views 75%',ds_cv75:'Coste / view 75%',ds_hook:'Hook (25%)',ds_fin:'Finalización (100%)',ds_saves:'Guardados',ds_shares:'Compart.',ds_comm:'Coment.',
+  ds_sub_inv:'Meta Ads',ds_sub_imp:'CPM',ds_sub_vis:'Instagram',ds_sub_eng:'interacciones con el post',ds_sub_tp:'15s o vídeo completo',ds_sub_v75:'vieron el 75% del vídeo',
+  ds_nota_seg:'Seguidores: Meta no envía este dato por la integración. Visitas al perfil es el indicador más cercano.',
+  ds_camp_ttl:'Por campaña',ds_diario_ttl:'Evolución diaria',ds_diario_sub:'Volumen (barras) · coste por resultado (línea)',
+  ds_ret_ttl:'Retención de los vídeos',ds_ret_sub:'% de las impresiones que vieron cada parte del vídeo',
+  ds_cri_ttl:'Rendimiento por creativo',ds_cri_sub:'suma del creativo en las campañas seleccionadas · clic en el encabezado para ordenar',
+  ds_campanha:'Campaña',ds_criativo:'Creativo',ds_total:'Total',ds_custo:'Coste'});
 
 let currentLang = localStorage.getItem('lct-lang') || 'PT';
 
@@ -2860,7 +2924,14 @@ function updSbLct(){
   if(cp) cp.style.display=(CRIPUB&&CRIPUB.rows)?'':'none';   // todos os lançamentos (GR14 incluso)
   const sg=document.getElementById('segSection');   // segmentação só tem leads do Meta → oculta onde os leads são do CRM
   if(sg) sg.style.display=mo?'none':'';
-  const cur=document.querySelector('.page-section.active')?.id?.replace('page-','');
+  const ds=_distrib(), sd=document.getElementById('sbDistrib');
+  if(sd) sd.style.display=ds?'':'none';
+  if(ds){ ['sbMeta','sbDiario','sbCripub','sbPesquisa','sbLp','sbVendas','sbCrm'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='none';}); }
+  else { ['sbMeta','sbDiario'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='';}); }
+  const cur0=document.querySelector('.page-section.active')?.id?.replace('page-','');
+  if(ds && cur0!=='distrib'){ goPage('distrib',sd); return; }
+  if(!ds && cur0==='distrib'){ goPage('meta',document.getElementById('sbMeta')); return; }
+  const cur=cur0;
   if((mo && ['pesquisa','lp'].includes(cur)) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
     goPage('meta', document.querySelector('.sb-item'));
   }
@@ -2884,6 +2955,7 @@ function rerenderActive(){
   if(p==='vendas')   renderVendas();
   if(p==='crm')      renderCrm();
   if(p==='cripub')   renderCripub();
+  if(p==='distrib')  renderDistrib();
   applyI18n();
   setTimeout(()=>{Object.values({...CH,...PC}).forEach(c=>{try{c.resize();}catch(e){}});},60);
 }
@@ -3177,6 +3249,124 @@ function _telPainel(p,items,total,esc){
 }
 
 // taxa de resposta do telefone (r.t=1 → tem telefone) — só lançamentos com coluna de telefone
+// ═══ DISTRIBUIÇÃO / ENVOLVIMENTO ═══
+// rows: [dia, combo, spend, imp, link_clicks, post_eng, ig_visits, thruplay, v25, v50, v75, v100, saves, shares, comments]
+let dsCamps=new Set(), dsSort={k:'sp',dir:-1}, _dsDays=null;
+const DS_F=['sp','imp','lc','eng','vis','tp','v25','v50','v75','v100','sav','shr','com'];
+function _dsEsc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function _dsShort(c){return String(c).replace(/^FTF?-ENGAJAMENTO-/i,'');}
+function _dsDayOk(){
+  if(!_dsDays) _dsDays=DISTRIB.days.map(parseDayStr);
+  const hoje=getHoje();
+  const fim=new Date(hoje); if(periodDays===1) fim.setDate(fim.getDate()-1); fim.setHours(23,59,59,999);
+  const ini=new Date(fim); ini.setDate(ini.getDate()-(periodDays===1?0:periodDays-1)); ini.setHours(0,0,0,0);
+  return _dsDays.map(dt=>!((periodDays>0&&(dt<ini||dt>fim))||(dateI&&dt<dateI)||(dateF&&dt>dateF)));
+}
+function _dsNew(n){const o={n,thumb:null,_ts:-1,active:false}; DS_F.forEach(k=>o[k]=0); return o;}
+function _dsAdd(o,r){DS_F.forEach((k,i)=>o[k]+=r[i+2]);}
+function _dsCalc(o){
+  const d=(a,b)=>b>0?a/b:null;
+  return Object.assign(o,{cpm:d(o.sp*1000,o.imp),cvis:d(o.sp,o.vis),ceng:d(o.sp,o.eng),ctp:d(o.sp,o.tp),cv75:d(o.sp,o.v75),
+    hook:d(o.v25*100,o.imp),fin:d(o.v100*100,o.imp),r75:d(o.v75*100,o.imp)});
+}
+function dsToggleCamp(c){
+  if(c==='*') dsCamps=new Set(); else { dsCamps.has(c)?dsCamps.delete(c):dsCamps.add(c); }
+  renderDistrib();
+}
+function dsSortBy(k){ dsSort=dsSort.k===k?{k,dir:-dsSort.dir}:{k,dir:-1}; renderDistrib(); }
+function renderDistrib(){
+  const pg=document.getElementById('page-distrib'); if(!pg) return;
+  if(!DISTRIB||!DISTRIB.rows){ pg.querySelector('#dsKpis1').innerHTML='<div class="ds-note">—</div>'; return; }
+  const C=DISTRIB, okDay=_dsDayOk();
+  const allCamps=[...new Set(C.combos.map(c=>c[0]))].sort();
+  document.getElementById('dsCampBar').innerHTML=
+    `<button class="ds-chip${dsCamps.size===0?' on':''}" onclick="dsToggleCamp('*')">${t('ds_todas')}</button>`+
+    allCamps.map(c=>`<button class="ds-chip${dsCamps.has(c)?' on':''}" title="${_dsEsc(c)}" onclick="dsToggleCamp('${_dsEsc(c).replace(/\\/g,'')}')">${_dsEsc(_dsShort(c))}</button>`).join('');
+  const tot=_dsNew('tot'), byCamp={}, byAd={}, byDay={};
+  for(const r of C.rows){
+    if(!okDay[r[0]]) continue;
+    const cb=C.combos[r[1]], camp=cb[0];
+    const ca=byCamp[camp]||(byCamp[camp]=_dsNew(camp)); _dsAdd(ca,r);
+    if(dsCamps.size && !dsCamps.has(camp)) continue;
+    _dsAdd(tot,r);
+    const an=String(cb[2]).trim(), a=byAd[an]||(byAd[an]=_dsNew(an)); _dsAdd(a,r);
+    if(cb[3] && r[2]>a._ts){a._ts=r[2]; a.thumb=cb[3];}
+    if(String(cb[4]).toUpperCase()==='ACTIVE') a.active=true;
+    const dd=byDay[r[0]]||(byDay[r[0]]=_dsNew(r[0])); _dsAdd(dd,r);
+  }
+  _dsCalc(tot);
+  const card=(l,v,s)=>`<div class="kpi" style="--kc:#7c3aed"><div class="kpi-lbl">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`;
+  document.getElementById('dsKpis1').innerHTML=
+    card(t('ds_inv'),fR(tot.sp),t('ds_sub_inv'))+
+    card(t('ds_imp'),fN(tot.imp),t('ds_cpm')+' '+fR(tot.cpm))+
+    card(t('ds_vis'),fN(tot.vis),t('ds_sub_vis'))+
+    card(t('ds_cvis'),fR(tot.cvis),fN(tot.vis)+' '+t('ds_vis').toLowerCase())+
+    card(t('ds_eng'),fN(tot.eng),t('ds_ceng')+' '+(tot.ceng!=null&&tot.ceng<0.1?tot.ceng.toFixed(3).replace('.',',')+'€':fR(tot.ceng)));
+  const pc=v=>v==null?'—':v.toFixed(1).replace('.',',')+'%';
+  document.getElementById('dsKpis2').innerHTML=
+    card(t('ds_tp'),fN(tot.tp),t('ds_ctp')+' '+fR(tot.ctp))+
+    card(t('ds_v75'),fN(tot.v75),t('ds_cv75')+' '+fR(tot.cv75))+
+    card(t('ds_hook'),pc(tot.hook),'25% / '+t('ds_imp').toLowerCase())+
+    card(t('ds_fin'),pc(tot.fin),'100% / '+t('ds_imp').toLowerCase())+
+    card(t('ds_saves')+' · '+t('ds_shares'),fN(tot.sav)+' · '+fN(tot.shr),fN(tot.com)+' '+t('ds_comm').toLowerCase());
+  // tabela por campanha (sempre mostra todas; selecionadas destacadas)
+  const cols=[['sp',t('ds_inv'),fR],['imp',t('ds_imp'),fN],['cpm','CPM',fR],['vis',t('ds_vis'),fN],['cvis',t('ds_cvis'),fR],
+    ['eng',t('ds_eng'),fN],['ceng',t('ds_ceng'),v=>v==null?'—':fR(v).replace(/(\d),(\d\d)/,'$1,$2')],['tp',t('ds_tp'),fN],['ctp',t('ds_ctp'),fR],['hook',t('ds_hook'),pc],['fin',t('ds_fin'),pc]];
+  const fmtC=(k,f,v)=>k==='ceng'&&v!=null?(v<0.1?v.toFixed(3).replace('.',',')+'€':fR(v)):f(v);
+  const cr=Object.values(byCamp).map(_dsCalc).sort((a,b)=>b.sp-a.sp);
+  const ct=_dsNew(t('ds_total')); cr.forEach(o=>DS_F.forEach(k=>ct[k]+=o[k])); _dsCalc(ct);
+  document.getElementById('dsCampTbl').innerHTML=`<thead><tr><th>${t('ds_campanha')}</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
+    cr.map(o=>`<tr style="${dsCamps.size&&!dsCamps.has(o.n)?'opacity:.45':''}"><td title="${_dsEsc(o.n)}">${_dsEsc(_dsShort(o.n))}</td>${cols.map(c=>`<td>${fmtC(c[0],c[2],o[c[0]])}</td>`).join('')}</tr>`).join('')+
+    (cr.length>1?`<tr style="font-weight:700"><td>${t('ds_total')}</td>${cols.map(c=>`<td>${fmtC(c[0],c[2],ct[c[0]])}</td>`).join('')}</tr>`:'')+'</tbody>';
+  // diário
+  const ms=document.getElementById('dsMetric');
+  const MOPT=[['vis',t('ds_vis'),'cvis'],['eng',t('ds_eng'),'ceng'],['tp',t('ds_tp'),'ctp'],['v75',t('ds_v75'),'cv75'],['imp',t('ds_imp'),'cpm']];
+  const curM=ms.value||'vis';
+  ms.innerHTML=MOPT.map(m=>`<option value="${m[0]}"${m[0]===curM?' selected':''}>${m[1]}</option>`).join('');
+  const mo=MOPT.find(m=>m[0]===curM)||MOPT[0];
+  const dIdx=Object.keys(byDay).map(Number).sort((a,b)=>_dsDays[a]-_dsDays[b]);
+  let labels=dIdx.map(i=>C.days[i]), vol=dIdx.map(i=>byDay[i][mo[0]]), spd=dIdx.map(i=>byDay[i].sp);
+  if(granular!=='daily'){
+    const kf=granular==='weekly'?_weekKey:_monthKey, b={}, ord=[];
+    labels.forEach((l,i)=>{const k=kf(parseDayStr(l)); if(!b[k]){b[k]=[0,0];ord.push(k);} b[k][0]+=vol[i]; b[k][1]+=spd[i];});
+    labels=ord; vol=ord.map(k=>b[k][0]); spd=ord.map(k=>b[k][1]);
+  }
+  const cost=vol.map((v,i)=>v>0?(mo[0]==='imp'?spd[i]*1000/v:spd[i]/v):null);
+  const cfmt=v=>v==null?'':(v<0.1?v.toFixed(3).replace('.',','):v.toFixed(2).replace('.',','))+'€';
+  dc('chDsDaily');
+  CH['chDsDaily']=new Chart(document.getElementById('chDsDaily'),{type:'bar',
+    data:{labels,datasets:[
+      {type:'line',label:mo[0]==='imp'?'CPM':t('ds_custo'),data:cost,yAxisID:'y2',order:0,borderColor:'#B8860B',backgroundColor:'#B8860B',borderWidth:2,pointRadius:3,tension:.25,spanGaps:true,
+        datalabels:{display:false}},
+      {label:mo[1],data:vol,backgroundColor:'rgba(124,58,237,.75)',borderRadius:4,order:1,maxBarThickness:60,
+        datalabels:{display:showLabels,anchor:'end',align:'top',color:TXT(),font:{size:9,weight:'700'},formatter:v=>v?fN(v):''}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{color:TXT(),font:bf,boxWidth:9,padding:8}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.dataset.yAxisID==='y2'?cfmt(c.parsed.y):fN(c.parsed.y))}}},
+      scales:{x:{ticks:{color:TXT(),font:bf},grid:{display:false}},
+        y:{beginAtZero:true,ticks:{color:TXT(),font:bf,precision:0},grid:{color:GRID()}},
+        y2:{position:'right',beginAtZero:true,ticks:{color:'#B8860B',font:bf,callback:v=>cfmt(v)},grid:{display:false}}}}});
+  // retenção
+  const ret=[tot.v25,tot.v50,tot.v75,tot.v100].map(v=>tot.imp>0?+(v/tot.imp*100).toFixed(2):0);
+  dc('chDsRet');
+  CH['chDsRet']=new Chart(document.getElementById('chDsRet'),{type:'bar',
+    data:{labels:['25%','50%','75%','100%'],datasets:[{data:ret,backgroundColor:['#7c3aed','#8b5cf6','#a78bfa','#c4b5fd'],borderRadius:4,maxBarThickness:70}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:20}},plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>pc(c.parsed.y)+' · '+fN([tot.v25,tot.v50,tot.v75,tot.v100][c.dataIndex])}},
+      datalabels:{anchor:'end',align:'top',color:TXT(),font:{size:10,weight:'700'},formatter:(v,c)=>pc(v)+'\n'+fN([tot.v25,tot.v50,tot.v75,tot.v100][c.dataIndex])}},
+      scales:{x:{ticks:{color:TXT(),font:bf},grid:{display:false}},y:{beginAtZero:true,suggestedMax:Math.max(1,...ret)*1.25,ticks:{color:TXT(),font:bf,callback:v=>v+'%'},grid:{color:GRID()}}}}});
+  // criativos
+  const ccols=[['sp',t('ds_inv'),fR],['imp',t('ds_imp'),fN],['cpm','CPM',fR],['vis',t('ds_vis'),fN],['cvis',t('ds_cvis'),fR],
+    ['eng',t('ds_eng'),fN],['ceng',t('ds_ceng'),fR],['tp',t('ds_tp'),fN],['ctp',t('ds_ctp'),fR],['hook',t('ds_hook'),pc],['r75','75%',pc],['fin',t('ds_fin'),pc],
+    ['sav',t('ds_saves'),fN],['shr',t('ds_shares'),fN],['com',t('ds_comm'),fN]];
+  const ar=Object.values(byAd).map(_dsCalc);
+  const k=dsSort.k, dir=dsSort.dir;
+  ar.sort((a,b)=>k==='n'?dir*String(a.n).localeCompare(String(b.n)):((a[k]==null)-(b[k]==null))||dir*((a[k]||0)-(b[k]||0)));
+  const arw=c=>dsSort.k===c?(dsSort.dir<0?' ▼':' ▲'):'';
+  document.getElementById('dsCriTbl').innerHTML=`<thead><tr><th class="${k==='n'?'on':''}" onclick="dsSortBy('n')">${t('ds_criativo')}${arw('n')}</th>${ccols.map(c=>`<th class="${k===c[0]?'on':''}" onclick="dsSortBy('${c[0]}')">${c[1]}${arw(c[0])}</th>`).join('')}</tr></thead><tbody>`+
+    ar.map(o=>`<tr><td><div class="ds-n">${o.thumb?`<div class="cp-th" onclick="openCpLb('${_dsEsc(o.thumb)}','${_dsEsc(o.n)}')"><img src="${_dsEsc(o.thumb)}" loading="lazy" onerror="this.parentElement.innerHTML='🎬'"></div>`:'<div class="cp-th">🎬</div>'}<span>${_dsEsc(o.n)}${o.active?' <span style="color:#16a34a">●</span>':''}</span></div></td>${ccols.map(c=>`<td>${fmtC(c[0],c[2],o[c[0]])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+
 function renderCrmTel(rowsAll){
   const sec=document.getElementById('crmTelSec'); if(!sec) return;
   const src=_acLct();
@@ -3336,7 +3526,7 @@ function goPage(p,btn){
   document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
   if(btn) btn.classList.add('active');
-  const titles={meta:t('nav_meta'),diario:t('nav_diario'),pesquisa:t('nav_pesquisa'),lp:t('nav_lp'),crm:t('nav_crm'),cripub:t('nav_cripub')};
+  const titles={meta:t('nav_meta'),diario:t('nav_diario'),pesquisa:t('nav_pesquisa'),lp:t('nav_lp'),crm:t('nav_crm'),cripub:t('nav_cripub'),distrib:t('nav_distrib')};
   document.getElementById('pageTitle').textContent=titles[p]||p;
   if(p==='meta')     renderMeta();
   if(p==='diario')   renderDiario();
@@ -3345,6 +3535,7 @@ function goPage(p,btn){
   if(p==='vendas')   renderVendas();
   if(p==='crm')      renderCrm();
   if(p==='cripub')   renderCripub();
+  if(p==='distrib')  renderDistrib();
   applyI18n();
   setTimeout(()=>{Object.values({...CH,...PC}).forEach(c=>{try{c.resize();}catch(e){}});},80);
   if(window.innerWidth<=768) closeSb();
