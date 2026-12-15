@@ -340,7 +340,7 @@ details.desk-only{display:block!important;}
 .ds-chip.on{background:var(--acc,#B8860B);border-color:var(--acc,#B8860B);color:#fff;}
 .ds-note{font-size:11px;color:var(--muted);margin:-4px 0 14px;}
 .ds-sel{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:3px 6px;font:500 11px 'DM Sans',sans-serif;}
-.ds-t{min-width:980px;}
+.ds-t{min-width:1180px;}
 .ds-t td:first-child{min-width:190px;}
 .ds-t .ds-n{display:flex;align-items:center;gap:8px;}
 .ds-t .cp-th{width:34px;height:42px;flex:0 0 auto;}
@@ -1238,7 +1238,7 @@ const TRANSLATIONS = {
 
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
   ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
-  ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
+  ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_cv25:'Custo / view 25%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
   ds_sub_inv:'Meta Ads',ds_sub_imp:'CPM',ds_sub_vis:'Instagram',ds_sub_eng:'interações com o post',ds_sub_tp:'15s ou vídeo completo',ds_sub_v75:'assistiram 75% do vídeo',
   ds_nota_seg:'Seguidores: o Meta não envia esse dado pela integração. Visitas ao perfil é o indicador mais próximo.',
   ds_camp_ttl:'Por campanha',ds_diario_ttl:'Evolução diária',ds_diario_sub:'Volume (barras) · custo por resultado (linha)',
@@ -1247,7 +1247,7 @@ Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_di
   ds_campanha:'Campanha',ds_criativo:'Criativo',ds_total:'Total',ds_custo:'Custo'});
 Object.assign(TRANSLATIONS.ES,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUCIÓN',nav_distrib:'Distribución',ds_todas:'Todas',ds_inv:'Inversión',ds_imp:'Impresiones',ds_cpm:'CPM',
   ds_vis:'Visitas al perfil',ds_cvis:'Coste / visita',ds_eng:'Interacciones',ds_ceng:'Coste / interacción',ds_tp:'ThruPlays',ds_ctp:'Coste / ThruPlay',
-  ds_v75:'Views 75%',ds_cv75:'Coste / view 75%',ds_hook:'Hook (25%)',ds_fin:'Finalización (100%)',ds_saves:'Guardados',ds_shares:'Compart.',ds_comm:'Coment.',
+  ds_v75:'Views 75%',ds_cv75:'Coste / view 75%',ds_cv25:'Coste / view 25%',ds_hook:'Hook (25%)',ds_fin:'Finalización (100%)',ds_saves:'Guardados',ds_shares:'Compart.',ds_comm:'Coment.',
   ds_sub_inv:'Meta Ads',ds_sub_imp:'CPM',ds_sub_vis:'Instagram',ds_sub_eng:'interacciones con el post',ds_sub_tp:'15s o vídeo completo',ds_sub_v75:'vieron el 75% del vídeo',
   ds_nota_seg:'Seguidores: Meta no envía este dato por la integración. Visitas al perfil es el indicador más cercano.',
   ds_camp_ttl:'Por campaña',ds_diario_ttl:'Evolución diaria',ds_diario_sub:'Volumen (barras) · coste por resultado (línea)',
@@ -3269,7 +3269,7 @@ function _dsNew(n){const o={n,thumb:null,_ts:-1,active:false}; DS_F.forEach(k=>o
 function _dsAdd(o,r){DS_F.forEach((k,i)=>o[k]+=r[i+2]);}
 function _dsCalc(o){
   const d=(a,b)=>b>0?a/b:null;
-  return Object.assign(o,{cpm:d(o.sp*1000,o.imp),cvis:d(o.sp,o.vis),ceng:d(o.sp,o.eng),ctp:d(o.sp,o.tp),cv75:d(o.sp,o.v75),
+  return Object.assign(o,{cpm:d(o.sp*1000,o.imp),cvis:d(o.sp,o.vis),ceng:d(o.sp,o.eng),ctp:d(o.sp,o.tp),cv75:d(o.sp,o.v75),cv25:d(o.sp,o.v25),
     hook:d(o.v25*100,o.imp),fin:d(o.v100*100,o.imp),r75:d(o.v75*100,o.imp)});
 }
 function dsToggleCamp(c){
@@ -3310,13 +3310,13 @@ function renderDistrib(){
   document.getElementById('dsKpis2').innerHTML=
     card(t('ds_tp'),fN(tot.tp),t('ds_ctp')+' '+fR(tot.ctp))+
     card(t('ds_v75'),fN(tot.v75),t('ds_cv75')+' '+fR(tot.cv75))+
-    card(t('ds_hook'),pc(tot.hook),'25% / '+t('ds_imp').toLowerCase())+
+    card(t('ds_hook'),pc(tot.hook),t('ds_cv25')+' '+fR(tot.cv25))+
     card(t('ds_fin'),pc(tot.fin),'100% / '+t('ds_imp').toLowerCase())+
     card(t('ds_saves')+' · '+t('ds_shares'),fN(tot.sav)+' · '+fN(tot.shr),fN(tot.com)+' '+t('ds_comm').toLowerCase());
   // tabela por campanha (sempre mostra todas; selecionadas destacadas)
   const cols=[['sp',t('ds_inv'),fR],['imp',t('ds_imp'),fN],['cpm','CPM',fR],['vis',t('ds_vis'),fN],['cvis',t('ds_cvis'),fR],
-    ['eng',t('ds_eng'),fN],['ceng',t('ds_ceng'),v=>v==null?'—':fR(v).replace(/(\d),(\d\d)/,'$1,$2')],['tp',t('ds_tp'),fN],['ctp',t('ds_ctp'),fR],['hook',t('ds_hook'),pc],['fin',t('ds_fin'),pc]];
-  const fmtC=(k,f,v)=>k==='ceng'&&v!=null?(v<0.1?v.toFixed(3).replace('.',',')+'€':fR(v)):f(v);
+    ['eng',t('ds_eng'),fN],['ceng',t('ds_ceng'),v=>v==null?'—':fR(v).replace(/(\d),(\d\d)/,'$1,$2')],['tp',t('ds_tp'),fN],['ctp',t('ds_ctp'),fR],['hook',t('ds_hook'),pc],['cv25',t('ds_cv25'),fR],['v75',t('ds_v75'),fN],['cv75',t('ds_cv75'),fR],['fin',t('ds_fin'),pc]];
+  const fmtC=(k,f,v)=>f===fR&&v!=null&&v<0.1?v.toFixed(3).replace('.',',')+'€':f(v);
   const cr=Object.values(byCamp).map(_dsCalc).sort((a,b)=>b.sp-a.sp);
   const ct=_dsNew(t('ds_total')); cr.forEach(o=>DS_F.forEach(k=>ct[k]+=o[k])); _dsCalc(ct);
   document.getElementById('dsCampTbl').innerHTML=`<thead><tr><th>${t('ds_campanha')}</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
@@ -3324,7 +3324,7 @@ function renderDistrib(){
     (cr.length>1?`<tr style="font-weight:700"><td>${t('ds_total')}</td>${cols.map(c=>`<td>${fmtC(c[0],c[2],ct[c[0]])}</td>`).join('')}</tr>`:'')+'</tbody>';
   // diário
   const ms=document.getElementById('dsMetric');
-  const MOPT=[['vis',t('ds_vis'),'cvis'],['eng',t('ds_eng'),'ceng'],['tp',t('ds_tp'),'ctp'],['v75',t('ds_v75'),'cv75'],['imp',t('ds_imp'),'cpm']];
+  const MOPT=[['vis',t('ds_vis'),'cvis'],['eng',t('ds_eng'),'ceng'],['tp',t('ds_tp'),'ctp'],['v25','Views 25%','cv25'],['v75',t('ds_v75'),'cv75'],['imp',t('ds_imp'),'cpm']];
   const curM=ms.value||'vis';
   ms.innerHTML=MOPT.map(m=>`<option value="${m[0]}"${m[0]===curM?' selected':''}>${m[1]}</option>`).join('');
   const mo=MOPT.find(m=>m[0]===curM)||MOPT[0];
@@ -3361,7 +3361,7 @@ function renderDistrib(){
       scales:{x:{ticks:{color:TXT(),font:bf},grid:{display:false}},y:{beginAtZero:true,suggestedMax:Math.max(1,...ret)*1.25,ticks:{color:TXT(),font:bf,callback:v=>v+'%'},grid:{color:GRID()}}}}});
   // criativos
   const ccols=[['sp',t('ds_inv'),fR],['imp',t('ds_imp'),fN],['cpm','CPM',fR],['vis',t('ds_vis'),fN],['cvis',t('ds_cvis'),fR],
-    ['eng',t('ds_eng'),fN],['ceng',t('ds_ceng'),fR],['tp',t('ds_tp'),fN],['ctp',t('ds_ctp'),fR],['hook',t('ds_hook'),pc],['r75','75%',pc],['fin',t('ds_fin'),pc],
+    ['eng',t('ds_eng'),fN],['ceng',t('ds_ceng'),fR],['tp',t('ds_tp'),fN],['ctp',t('ds_ctp'),fR],['hook',t('ds_hook'),pc],['cv25',t('ds_cv25'),fR],['r75','75%',pc],['cv75',t('ds_cv75'),fR],['fin',t('ds_fin'),pc],
     ['sav',t('ds_saves'),fN],['shr',t('ds_shares'),fN],['com',t('ds_comm'),fN]];
   const ar=Object.values(byAd).map(_dsCalc);
   const k=dsSort.k, dir=dsSort.dir;
