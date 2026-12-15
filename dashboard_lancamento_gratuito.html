@@ -1236,7 +1236,7 @@ const TRANSLATIONS = {
   }
 };
 
-Object.assign(TRANSLATIONS.PT,{nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
+Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
   ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
   ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
   ds_sub_inv:'Meta Ads',ds_sub_imp:'CPM',ds_sub_vis:'Instagram',ds_sub_eng:'interações com o post',ds_sub_tp:'15s ou vídeo completo',ds_sub_v75:'assistiram 75% do vídeo',
@@ -1245,7 +1245,7 @@ Object.assign(TRANSLATIONS.PT,{nav_distrib:'Distribuição',ds_todas:'Todas',ds_
   ds_ret_ttl:'Retenção dos vídeos',ds_ret_sub:'% das impressões que assistiram cada parte do vídeo',
   ds_cri_ttl:'Performance por criativo',ds_cri_sub:'soma do criativo nas campanhas selecionadas · clique no cabeçalho p/ ordenar',
   ds_campanha:'Campanha',ds_criativo:'Criativo',ds_total:'Total',ds_custo:'Custo'});
-Object.assign(TRANSLATIONS.ES,{nav_distrib:'Distribución',ds_todas:'Todas',ds_inv:'Inversión',ds_imp:'Impresiones',ds_cpm:'CPM',
+Object.assign(TRANSLATIONS.ES,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUCIÓN',nav_distrib:'Distribución',ds_todas:'Todas',ds_inv:'Inversión',ds_imp:'Impresiones',ds_cpm:'CPM',
   ds_vis:'Visitas al perfil',ds_cvis:'Coste / visita',ds_eng:'Interacciones',ds_ceng:'Coste / interacción',ds_tp:'ThruPlays',ds_ctp:'Coste / ThruPlay',
   ds_v75:'Views 75%',ds_cv75:'Coste / view 75%',ds_hook:'Hook (25%)',ds_fin:'Finalización (100%)',ds_saves:'Guardados',ds_shares:'Compart.',ds_comm:'Coment.',
   ds_sub_inv:'Meta Ads',ds_sub_imp:'CPM',ds_sub_vis:'Instagram',ds_sub_eng:'interacciones con el post',ds_sub_tp:'15s o vídeo completo',ds_sub_v75:'vieron el 75% del vídeo',
@@ -1286,6 +1286,7 @@ function setLang(lang, btn){
   localStorage.setItem('lct-lang',lang);
   document.querySelectorAll('.lang-bar .pb').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
+  buildLctBar();
   applyI18n();
   rerenderActive();
 }
@@ -2845,6 +2846,8 @@ function __MAXROW__(rows,p,utm,vals){
 
 // ═══ CONTROLES ═══
 const MOSTRAR_VENDAS = true;
+// nome exibido do botão (o código continua o mesmo); traduz os que têm nome em português
+function _lctNome(cod){ const k='lct_nome_'+cod, v=t(k); return v===k?cod:v; }
 function buildLctBar(){
   const bar=document.getElementById('lctBar');
   if(!bar) return;
@@ -2856,7 +2859,7 @@ function buildLctBar(){
   bar.innerHTML=LANCAMENTO_CODS.map(cod=>{
     const isLive=emCurso.includes(cod);
     const badge=isLive?`<span class="lct-live"><span class="lct-live-dot"></span>${t('lct_em_curso')}</span>`:'';
-    return `<button class="lct-btn${filtroAtivo===cod?' active':''}${isLive?' is-live':''}" onclick="setFiltroAtivo('${cod.replace(/'/g,"\\'")}',this)">${cod}${badge}</button>`;
+    return `<button class="lct-btn${filtroAtivo===cod?' active':''}${isLive?' is-live':''}" onclick="setFiltroAtivo('${cod.replace(/'/g,"\\'")}',this)">${_lctNome(cod)}${badge}</button>`;
   }).join('')
     // botão "Tudo" só faz sentido com mais de um lançamento; com um só, ele = o próprio lançamento
     + (LANCAMENTO_CODS.length>1 && MOSTRAR_TUDO ? `<button class="lct-btn${filtroAtivo==='all'?' active':''}" id="btnLctAll" onclick="setFiltroAtivo('all',this)">${t('lct_tudo')}</button>` : '');
@@ -3276,6 +3279,7 @@ function dsToggleCamp(c){
 function dsSortBy(k){ dsSort=dsSort.k===k?{k,dir:-dsSort.dir}:{k,dir:-1}; renderDistrib(); }
 function renderDistrib(){
   const pg=document.getElementById('page-distrib'); if(!pg) return;
+  const pt=document.getElementById('pageTitle'); if(pt) pt.textContent=t('nav_distrib');
   if(!DISTRIB||!DISTRIB.rows){ pg.querySelector('#dsKpis1').innerHTML='<div class="ds-note">—</div>'; return; }
   const C=DISTRIB, okDay=_dsDayOk();
   const allCamps=[...new Set(C.combos.map(c=>c[0]))].sort();
