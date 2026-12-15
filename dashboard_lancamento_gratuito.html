@@ -2857,11 +2857,11 @@ function updSbLct(){
   const lctCrm=!!_acLct();
   ids.forEach(i=>{const e=document.getElementById(i); if(e) e.style.display=(i==='sbCrm'&&lctCrm)?'':(mo?'none':_sbBase[i]);});
   const cp=document.getElementById('sbCripub');
-  if(cp) cp.style.display=(mo&&CRIPUB&&CRIPUB.rows)?'':'none';
+  if(cp) cp.style.display=(CRIPUB&&CRIPUB.rows)?'':'none';   // todos os lançamentos (GR14 incluso)
   const sg=document.getElementById('segSection');   // segmentação só tem leads do Meta → oculta onde os leads são do CRM
   if(sg) sg.style.display=mo?'none':'';
   const cur=document.querySelector('.page-section.active')?.id?.replace('page-','');
-  if((mo && ['pesquisa','lp'].includes(cur)) || (mo && cur==='crm' && !lctCrm) || (!mo && cur==='cripub')){
+  if((mo && ['pesquisa','lp'].includes(cur)) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
     goPage('meta', document.querySelector('.sb-item'));
   }
 }
