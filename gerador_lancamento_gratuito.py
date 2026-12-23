@@ -37,6 +37,7 @@ COR_ACENTO       = "#B8860B"
 #   ("LABEL","TERMO")   → botão mostra LABEL, busca "contém TERMO" no nome da campanha
 # Primeiro item = selecionado por padrão ao abrir o dashboard.
 LANCAMENTO_CODS  = [
+    ("GR15",      "GR15",      True),        # só aparece quando a planilha tiver gasto de campanha GR15 (ver LCT_AUTO)
     ("PERPETUO-GR", "PERPETUO-GR", True),   # 3º campo True = EM CURSO (marcação + default). Perpétuo: só Meta Ads
     ("GR14",      "GR14",      False),
     ("DISTRIBUIÇÃO", "ENGAJAMENTO", False),   # campanhas de envolvimento (Perfil / Interações): página própria
@@ -57,11 +58,15 @@ USAR_VENDAS      = False           # False = oculta aba Vendas
 USAR_AC          = True            # True = ativa aba ActiveCampaign (CRM) + cruzamento UTM
 USAR_CRIPUB      = True              # aba "Criativos & Públicos" (soma por nome entre campanhas, estilo Sérgio)
 LCT_DISTRIB      = ["DISTRIBUIÇÃO"]   # lançamentos de distribuição/envolvimento: só a página "Distribuição"
-LCT_META_ONLY    = ["PERPETUO-GR"]   # lançamentos sem Pesquisa/LPs/aba CRM (layout enxuto)
+LCT_AUTO         = ["GR15"]           # botão oculto até existir gasto do lançamento no meta-ads
+LCT_META_ONLY    = ["PERPETUO-GR", "GR15"]   # lançamentos sem Pesquisa/LPs/aba CRM (layout enxuto)
 # Leads do CRM no lugar dos leads do Meta: {label: aba}. A aba tem 1 linha por lead
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
 # lançamentos são ZERADOS e substituídos pela contagem do CRM casada por dia+campanha+conjunto+anúncio.
-LEADS_CRM_ABA    = {"PERPETUO-GR": "Leads Evergreen GR"}
+LEADS_CRM_ABA    = {"PERPETUO-GR": "Leads Evergreen GR", "GR15": "Registros GR15"}
+# Qualidade do lead (pesquisa do Orlando): {label: aba}. Aba SEM e-mail, importada da "Puntuación".
+# VERDE = bom | ÁMBAR = regular | ROJO = ruim. Nesses lançamentos os registros de teste são descartados.
+LCT_QUALI        = {"GR15": "Calidad GR15"}
 # gid da aba: lida por export CSV (o gviz apaga células quando a coluna mistura número e texto, ex.: telefone com "+")
 LEADS_CRM_GID    = {"PERPETUO-GR": "410615329"}
 # Taxa de resposta do telefone: coluna "Teléfono" preenchida = respondeu. Conta desde sempre e respeita o
@@ -885,6 +890,46 @@ def load_active_campaign():
 SEM_ATRIB = "Sem atribuição (UTM não preenchida)"
 AC_DATA_LCT = {}   # {label: {"raw":[...]}} → aba ActiveCampaign por lançamento (todos os leads, pago + orgânico)
 
+QUALI_REG = {}     # {label: [{d, pg, p}]} → registros por página de captura (A/B)
+
+def _eh_teste(fonte, form):
+    """Registros de teste: utm_source começando com 'test' ou formulário marcado PRUEBA."""
+    return fonte.str.strip().str.lower().str.startswith("test") | form.str.upper().str.contains("PRUEBA", regex=False)
+
+def _pagina(form):
+    m = re.search(r"talleres-([a-z])\b", str(form).lower())
+    return m.group(1).upper() if m else ""
+
+def load_quali():
+    """Cor de cada lead que respondeu a pesquisa. Só cor, data e UTMs vão para a página (nunca o e-mail)."""
+    import urllib.parse
+    out = {}
+    for lb, aba in LCT_QUALI.items():
+        if lb not in LANCAMENTO_CODS: continue
+        termo = _LCT_TERMO_POR_LABEL.get(lb, lb).lower()
+        res = {"rows": [], "regs": QUALI_REG.get(lb, []), "ok_reg": lb in QUALI_REG, "ok_cor": False}
+        out[lb] = res
+        try:
+            q = pd.read_csv(sheet_url(urllib.parse.quote(aba)) + "&headers=1", dtype=str).fillna("")
+        except Exception as e:
+            print(f"     ⚠ aba '{aba}': {e}"); continue
+        def col(ini): return next((c for c in q.columns if str(c).strip().lower().startswith(ini)), None)
+        C = {k: col(v) for k, v in {"d":"fecha","c":"color","ad":"anuncio","st":"conjunto","cp":"campaña","us":"fuente","pg":"página"}.items()}
+        if any(v is None for v in C.values()):
+            print(f"     ⚠ aba '{aba}' indisponível (colunas não encontradas)"); continue
+        res["ok_cor"] = True
+        q = q[~_eh_teste(q[C["us"]], q[C["pg"]])]
+        q["_d"] = pd.to_datetime(q[C["d"]].str.strip().str[:10], errors="coerce", dayfirst=True)
+        ruins = 0
+        for _, r in q.iterrows():
+            cor = {"V":"V","Á":"A","A":"A","R":"R"}.get(r[C["c"]].strip().upper()[:1])
+            if cor is None or pd.isna(r["_d"]): ruins += 1; continue
+            pago = r[C["us"]].strip().lower()=="meta-ads" and termo in r[C["cp"]].lower()
+            res["rows"].append({"d": r["_d"].strftime("%d/%m/%y"), "c": cor, "p": int(pago), "pg": _pagina(r[C["pg"]]),
+                                "ad": r[C["ad"]].strip() if pago else "", "st": r[C["st"]].strip() if pago else ""})
+        print(f"  ✓ Qualidade [{lb}]: {len(res['rows'])} respostas" + (f" | {ruins} sem cor/data" if ruins else ""))
+    return out
+
 def apply_crm_leads(df):
     """Troca os leads do Meta pelos leads do CRM nos lançamentos de LEADS_CRM_ABA.
        Só entram nas campanhas os leads com utm_source=meta-ads e utm_medium=paid, cada um
@@ -898,6 +943,11 @@ def apply_crm_leads(df):
         _url = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={_gid}" if _gid else sheet_url(urllib.parse.quote(aba))
         crm = pd.read_csv(_url, dtype=str).fillna("")
         crm.columns = [str(c).strip().lower() for c in crm.columns]
+        if lb in LCT_QUALI:
+            # aba ainda não criada/autorizada (o gviz devolve outra aba ou erro) → mantém os leads do Meta
+            if not {"fecha","utm_source","utm_content","registro form"} <= set(crm.columns):
+                print(f"     ⚠ aba '{aba}' indisponível: {lb} segue com os leads do Meta"); continue
+            crm = crm[~_eh_teste(crm["utm_source"], crm["registro form"])]
         crm["date"] = pd.to_datetime(crm["fecha"].str.strip(), errors="coerce", dayfirst=True)
         sem_data = int(crm["date"].isna().sum())
         crm = crm.dropna(subset=["date"])
@@ -912,6 +962,9 @@ def apply_crm_leads(df):
                                    for (_, r), pg, tl in zip(crm.iterrows(), _pago, _tel)],
                            "tel": bool(_ctel)}
         if _ctel: print(f"     telefone preenchido: {int(_tel.sum())} leads")
+        if lb in LCT_QUALI:
+            QUALI_REG[lb] = [{"d": r["date"].strftime("%d/%m/%y"), "pg": _pagina(r["registro form"]), "p": int(pg)}
+                             for (_, r), pg in zip(crm.iterrows(), _pago)]
         n_org = int((~_pago).sum())
         crm = crm[_pago]
         # leads pagos sem o termo do lançamento na utm_campaign (ex.: bug do Meta que manda
@@ -930,7 +983,7 @@ def apply_crm_leads(df):
         # leads do CRM sem linha correspondente no Meta (dia sem entrega etc.) → linha só com o lead
         k = cnt.merge(j[["date","campaign","adset","ad"]], how="left", indicator=True)
         k = k[k["_merge"]=="left_only"]
-        if len(k):
+        if len(k) and m.any():
             extra = []
             for _, r in k.iterrows():
                 base = df[m & (df["campaign"]==r["campaign"]) & (df["adset"]==r["adset"]) & (df["ad"]==r["ad"])]
@@ -1100,7 +1153,7 @@ def build_lpv_data(df):
     return result
 
 
-def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, lpv_data=None, vendas_data=None, ac_data=None, cripub=None, distrib=None):
+def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, lpv_data=None, vendas_data=None, ac_data=None, cripub=None, distrib=None, quali=None):
     html=Path(tpl).read_text(encoding="utf-8")
     html=replace_js_const(html,"META_KPIS",       meta_k)
     html=replace_js_const(html,"META_DAILY",       meta_d)
@@ -1124,6 +1177,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"LCT_DISTRIB",     LCT_DISTRIB)
     html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
     html=replace_js_const(html,"AC_DATA_LCT",     AC_DATA_LCT)
+    html=replace_js_const(html,"QUALI",           quali or False)
     html=replace_js_const(html,"CRIPUB",          cripub if (USAR_CRIPUB and cripub) else False)
     html=replace_js_const(html,"MOSTRAR_TUDO",    MOSTRAR_TUDO)
     html=replace_js_const(html,"DATA_GERACAO",     hoje_madrid().strftime("%Y-%m-%d"))
@@ -1172,6 +1226,12 @@ def main():
 
     print("\n[META ADS]")
     df_meta=load_meta()
+    for lb in LCT_AUTO:
+        if not (df_meta["lct_codes"].apply(lambda c: lb in c) & (df_meta["spend"]>0)).any():
+            print(f"  · {lb}: sem gasto ainda, botão oculto")
+            for lst in (LANCAMENTO_CODS, LANCAMENTO_EM_CURSO):
+                if lb in lst: lst.remove(lb)
+            LEADS_CRM_ABA.pop(lb, None)
     df_meta=apply_crm_leads(df_meta)
     m_k=meta_kpis(df_meta)
     m_d=meta_daily(df_meta)
@@ -1243,7 +1303,7 @@ def main():
     if cripub: print(f"  ✓ Criativos & Públicos: {len(cripub['ads'])} criativos | {len(cripub['adsets'])} públicos | {len(cripub['rows'])} linhas")
     distrib=build_distrib(df_meta,img_dir)
     if distrib: print(f"  ✓ Distribuição: {len(distrib['combos'])} veiculações | {len(distrib['rows'])} linhas")
-    html=inject_all(TEMPLATE_FILE,m_k,m_d,m_dc,m_raw,m_t,m_bd,pes,lpv_data,vendas_data,ac_data,cripub,distrib)
+    html=inject_all(TEMPLATE_FILE,m_k,m_d,m_dc,m_raw,m_t,m_bd,pes,lpv_data,vendas_data,ac_data,cripub,distrib,load_quali())
     Path(OUTPUT_FILE).write_text(html,encoding="utf-8")
     print(f"  ✓ {OUTPUT_FILE} ({len(html)//1024}KB)")
 
