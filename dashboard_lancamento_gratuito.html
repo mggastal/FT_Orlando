@@ -348,7 +348,7 @@ details.desk-only{display:block!important;}
 .ql-t tfoot td,#qlPg tfoot td{font-weight:700;background:var(--surface2);}
 .ql-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 .ql-V,.ql-A,.ql-R{display:inline-block;min-width:26px;padding:2px 7px;border-radius:7px;text-align:center;font-weight:700;color:#fff;}
-.ql-V{background:#15803d;}.ql-A{background:#b45309;}.ql-R{background:#b91c1c;}.ql-0{opacity:.28;}
+.ql-V{background:#15803d;}.ql-A{background:#facc15;color:#422006;}.ql-R{background:#b91c1c;}.ql-0{opacity:.28;}
 .ql-av{background:var(--surface);border:1px solid #d97706;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;}
 .ds-t{min-width:1180px;}
 .ds-t td:first-child{min-width:190px;}
@@ -760,6 +760,9 @@ const META_TABLES = null;
 const DATA_GERACAO = null;
 const META_BD = null;
 const PESQUISA = null;
+const PESQUISA_LCT = {};   // {lançamento: pesquisa própria} → tem prioridade sobre PESQUISA
+function _pesL(){ return (PESQUISA_LCT && PESQUISA_LCT[filtroAtivo]) || null; }
+function _pes(){ return _pesL() || PESQUISA; }
 const LPV_DATA = null;
 const LPV_MODO = 'leads'; // 'leads' ou 'vendas' — injetado pelo gerador
 const VENDAS_DATA = null;
@@ -1271,7 +1274,7 @@ const TRANSLATIONS = {
   }
 };
 
-Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Âmbar", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Âmbar", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead regular", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " {n} resposta(s) sem anúncio do Meta identificado ficam fora desta tabela.", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
+Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " {n} resposta(s) sem anúncio do Meta identificado ficam fora desta tabela.", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
 Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " {n} respuesta(s) sin anuncio de Meta identificado quedan fuera de esta tabla.", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
   ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
@@ -2328,7 +2331,7 @@ function renderQuali(){
   document.getElementById('qlKpis').innerHTML=
     k('#334155',t('kpi_invest'),fR(tot.sp),'Meta Ads')+k('#3b82f6',t('ql_reg'),fN(tot.ld),`${t('kpi_cpl')} <b>${fR(tot.cpl)}</b>`)
     +k('#7c3aed',t('ql_resp'),fN(tot.resp),cpTf('ql_resp_sub',{p:fP(tot.ld>0?tot.resp/tot.ld*100:null)}))
-    +kc('V','#15803d','ql_bom')+kc('A','#b45309','ql_med')+kc('R','#b91c1c','ql_ruim');
+    +kc('V','#15803d','ql_bom')+kc('A','#eab308','ql_med')+kc('R','#b91c1c','ql_ruim');
   document.getElementById('qlTtl').textContent=t(qlView==='cri'?'ql_ttl_cri':'ql_ttl_pub');
   const cores=['V','A','R'].map(c=>({k:c,l:t('ql_'+c),f:o=>qlPill(c,o[c])}));
   qlTable('qlTbl',[
@@ -2663,8 +2666,8 @@ function renderDiarioCharts(){
 const PIZZA_COLS=['#3b82f6','#60a5fa','#1d4ed8','#93c5fd','#1e40af','#bfdbfe','#172554','#eff6ff'];
 
 function renderPesquisa(){
-  if(!PESQUISA) return;
-  const totalLeads=PESQUISA.total_leads||0; const resp=PESQUISA.total;
+  if(!_pes()) return;
+  const totalLeads=_pes().total_leads||0; const resp=_pes().total;
   const taxa=totalLeads>0?r2(resp/totalLeads*100):null;
   document.getElementById('pesKpis').innerHTML=`
     <div class="kpi" style="--kc:#3b82f6"><div class="kpi-lbl">${t('p_respostas')}</div><div class="kpi-val">${fN(resp)}</div><div class="kpi-sub">${t('p_na_pesq')}</div></div>
@@ -2675,25 +2678,27 @@ function renderPesquisa(){
 }
 
 const UTM_LABELS_MAP={
+  color:        {PT:'Qualidade do lead', ES:'Calidad del lead'},
   utm_source:   {PT:'Origem',   ES:'Origen'},
   utm_medium:   {PT:'Meio',     ES:'Medio'},
   utm_campaign: {PT:'Campanha', ES:'Campaña'},
   utm_content:  {PT:'Conteúdo', ES:'Contenido'},
 };
 
+function pesVal(v){ const k={'VERDE':'ql_V','ÁMBAR':'ql_A','ROJO':'ql_R'}[v]; return v==='(vazio)'?t('p_sem_utm'):(k?t(k):v); }
 function buildUtmFilters(){
-  const utms=Object.keys(PESQUISA.filtros||{}).filter(k=>PESQUISA.filtros[k]?.length);
-  utms.forEach(u=>{if(!pesFilters[u]) pesFilters[u]=new Set(PESQUISA.filtros[u]);});
+  const utms=Object.keys(_pes().filtros||{}).filter(k=>_pes().filtros[k]?.length);
+  utms.forEach(u=>{if(!pesFilters[u]) pesFilters[u]=new Set(_pes().filtros[u]);});
   document.getElementById('utmGroups').innerHTML=utms.map(utm=>{
     const lbl=(UTM_LABELS_MAP[utm]||{})[currentLang]||utm;
-    const vals=PESQUISA.filtros[utm];
+    const vals=_pes().filtros[utm];
     return `<div>
       <div class="utm-grp-lbl">${lbl}</div>
       <div class="utm-list">${vals.map(v=>{
-        const cnt=PESQUISA.rows.filter(r=>r[utm]===v).length;
+        const cnt=_pes().rows.filter(r=>r[utm]===v).length;
         return `<label class="utm-item">
           <input type="checkbox" value="${v}" data-utm="${utm}" onchange="onPesCheck(this)" checked>
-          <span class="utm-item-lbl">${v==='(vazio)'?t('p_sem_utm'):v}</span><span class="utm-item-cnt">${cnt}</span>
+          <span class="utm-item-lbl">${pesVal(v)}</span><span class="utm-item-cnt">${cnt}</span>
         </label>`;
       }).join('')}</div>
     </div>`;
@@ -2747,6 +2752,7 @@ function cleanQ(s){ return String(s).replace(/\s+/g,' ').trim(); }
 
 // janela de dias (dd/mm) do período ativo — compartilhada pelo gráfico diário e pelas pizzas
 function pesJanelaDias(){
+  if(_pesL()) return {has:d=>_acInPeriodo(d)};
   try{
     const base=applyPeriod(META_DAILY && (filtroLct?META_DAILY.lct:META_DAILY.all));
     if(base&&base.days) return new Set(base.days);
@@ -2790,8 +2796,8 @@ function renderPesDaily(filteredRows){
 }
 
 function buildPizzas(){
-  if(!PESQUISA) return;
-  let rows=PESQUISA.rows;
+  if(!_pes()) return;
+  let rows=_pes().rows;
   Object.entries(pesFilters).forEach(([utm,vals])=>{
     if(!vals||vals.size===0) return;
     rows=rows.filter(r=>vals.has(r[utm]));
@@ -2803,13 +2809,13 @@ function buildPizzas(){
   document.getElementById('pesCount').textContent=`${rows.length} ${t('p_selecionados')}`;
   renderPesDaily(rows);
   const grid=document.getElementById('pizzaGrid');
-  grid.innerHTML=PESQUISA.perguntas.map((p,i)=>`
+  grid.innerHTML=_pes().perguntas.map((p,i)=>`
     <div class="pz-card" onclick="openDrill(${i})">
       <div class="pz-q">${cleanQ(p)}</div>
       <div class="pz-cw"><canvas id="pz_${i}"></canvas></div>
       <div class="pz-leg" id="pzl_${i}"></div>
     </div>`).join('');
-  PESQUISA.perguntas.forEach((p,i)=>{
+  _pes().perguntas.forEach((p,i)=>{
     const counts={};
     rows.forEach(r=>{if(r[p]&&r[p]!=='null'&&r[p]!=='undefined') counts[r[p]]=(counts[r[p]]||0)+1;});
     const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
@@ -2838,11 +2844,11 @@ function buildPizzas(){
 var drillState={q:null, mode:'pct'};
 
 function openDrill(qIndex){
-  const p=PESQUISA.perguntas[qIndex];
+  const p=_pes().perguntas[qIndex];
   if(!p) return;
   drillState.q=p;
   // aplica os mesmos filtros UTM ativos
-  let rows=PESQUISA.rows;
+  let rows=_pes().rows;
   Object.entries(pesFilters).forEach(function(e){
     const utm=e[0], vals=e[1];
     if(!vals||vals.size===0) return;
@@ -2881,10 +2887,10 @@ function renderDrill(){
   const colorOf={}; answers.forEach(function(a,i){colorOf[a]=PIZZA_COLS[i%PIZZA_COLS.length];});
 
   // UTMs que têm filtro
-  const utms=Object.keys(PESQUISA.filtros||{}).filter(function(k){return (PESQUISA.filtros[k]||[]).length;});
+  const utms=Object.keys(_pes().filtros||{}).filter(function(k){return (_pes().filtros[k]||[]).length;});
   var html='';
   utms.forEach(function(utm){
-    const vals=PESQUISA.filtros[utm];
+    const vals=_pes().filtros[utm];
     var grp='<div class="dm-utm-grp"><div class="dm-utm-ttl">'+(function(u){return (UTM_LABELS_MAP[u]||{})[currentLang]||u;}(utm))+'</div>';
     var anyRow=false;
     vals.forEach(function(val){
@@ -2894,7 +2900,7 @@ function renderDrill(){
       anyRow=true;
       const cnt={}; sub.forEach(function(r){cnt[r[p]]=(cnt[r[p]]||0)+1;});
       const totalRow=sub.length;
-      const label=(val==='(vazio)')?t('p_sem_utm'):val;
+      const label=pesVal(val);
       var segs=answers.filter(function(a){return cnt[a];}).map(function(a){
         const n=cnt[a], pct=n/totalRow*100;
         const w=mode==='pct'?pct:(n/__MAXROW__(rows,p,utm,vals)*100);
@@ -2992,7 +2998,7 @@ function clearDates(){
   document.getElementById('dtI').value=''; document.getElementById('dtF').value=''; rerenderActive();
 }
 function setFiltroAtivo(grupo,btn){
-  filtroAtivo=grupo;
+  filtroAtivo=grupo; pesFilters={};
   document.querySelectorAll('#lctBar button').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
   const mf=document.getElementById('metaCampFilter');
@@ -3008,7 +3014,7 @@ function updSbLct(){
   if(!_sbBase){ _sbBase={}; ids.forEach(i=>{const e=document.getElementById(i); _sbBase[i]=e?e.style.display:'none';}); }
   const mo=_metaOnly();
   const lctCrm=!!_acLct();
-  ids.forEach(i=>{const e=document.getElementById(i); if(e) e.style.display=(i==='sbCrm'&&lctCrm)?'':(mo?'none':_sbBase[i]);});
+  ids.forEach(i=>{const e=document.getElementById(i); if(e) e.style.display=((i==='sbCrm'&&lctCrm)||(i==='sbPesquisa'&&_pesL()))?'':(mo?'none':_sbBase[i]);});
   const cp=document.getElementById('sbCripub');
   if(cp) cp.style.display=(CRIPUB&&CRIPUB.rows)?'':'none';   // todos os lançamentos (GR14 incluso)
   const sg=document.getElementById('segSection');   // segmentação só tem leads do Meta → oculta onde os leads são do CRM
@@ -3024,7 +3030,7 @@ function updSbLct(){
   if(!ds && cur0==='distrib'){ goPage('meta',document.getElementById('sbMeta')); return; }
   if(!ql && cur0==='quali'){ goPage('meta',document.getElementById('sbMeta')); return; }
   const cur=cur0;
-  if((mo && ['pesquisa','lp'].includes(cur)) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
+  if((mo && (cur==='lp' || (cur==='pesquisa' && !_pesL()))) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
     goPage('meta', document.querySelector('.sb-item'));
   }
 }

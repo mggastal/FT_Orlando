@@ -64,11 +64,13 @@ LCT_META_ONLY    = ["PERPETUO-GR", "GR15"]   # lançamentos sem Pesquisa/LPs/aba
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
 # lançamentos são ZERADOS e substituídos pela contagem do CRM casada por dia+campanha+conjunto+anúncio.
 LEADS_CRM_ABA    = {"PERPETUO-GR": "Leads Evergreen GR", "GR15": "Registros GR15"}
-# Qualidade do lead (pesquisa do Orlando): {label: aba}. Aba SEM e-mail, importada da "Puntuación".
-# VERDE = bom | ÁMBAR = regular | ROJO = ruim. Nesses lançamentos os registros de teste são descartados.
-LCT_QUALI        = {"GR15": "Calidad GR15"}
+# Qualidade do lead (pesquisa do Orlando): {label: gid}. VERDE = bom | ÁMBAR = médio | ROJO = ruim.
+# Pontos (0 a 6) calculados na planilha dele: fatura 10 mil+ (2), experiência (6-10 anos 1, 11+ 2),
+# interiorismo (1), 45 anos ou mais (1). 4+ = VERDE, 2-3 = ÁMBAR, 0-1 = ROJO. Registros de teste são descartados.
+LCT_QUALI        = {"GR15": "1475928220"}   # aba "Pontuacao GR15 Pesquisa"
+LCT_PESQ         = {"GR15": "555507484"}    # aba "Pesquisa GR15" (respostas completas)
 # gid da aba: lida por export CSV (o gviz apaga células quando a coluna mistura número e texto, ex.: telefone com "+")
-LEADS_CRM_GID    = {"PERPETUO-GR": "410615329"}
+LEADS_CRM_GID    = {"PERPETUO-GR": "410615329", "GR15": "1087647233"}
 # Taxa de resposta do telefone: coluna "Teléfono" preenchida = respondeu. Conta desde sempre e respeita o
 # filtro de data (o campo entrou em 02/12/2026; antes disso todos aparecem sem telefone).
 MOSTRAR_TUDO     = False             # botão "Tudo" (soma lançamentos) oculto
@@ -900,35 +902,75 @@ def _pagina(form):
     m = re.search(r"talleres-([a-z])\b", str(form).lower())
     return m.group(1).upper() if m else ""
 
+PESQUISA_LCT = {}  # {label: pesquisa_process(...)} → página Pesquisa própria do lançamento
+
+def _ler_gid(gid):
+    return pd.read_csv(f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={gid}", dtype=str).fillna("")
+
+def _col(df, ini):
+    return next((c for c in df.columns if str(c).strip().lower().startswith(ini)), None)
+
 def load_quali():
-    """Cor de cada lead que respondeu a pesquisa. Só cor, data e UTMs vão para a página (nunca o e-mail)."""
-    import urllib.parse
+    """Cor de cada lead que respondeu a pesquisa + perguntas da pesquisa por lançamento.
+       O e-mail serve só para cruzar as duas abas aqui; nunca vai para a página."""
     out = {}
-    for lb, aba in LCT_QUALI.items():
+    for lb, gid in LCT_QUALI.items():
         if lb not in LANCAMENTO_CODS: continue
         termo = _LCT_TERMO_POR_LABEL.get(lb, lb).lower()
         res = {"rows": [], "regs": QUALI_REG.get(lb, []), "ok_reg": lb in QUALI_REG, "ok_cor": False}
         out[lb] = res
         try:
-            q = pd.read_csv(sheet_url(urllib.parse.quote(aba)) + "&headers=1", dtype=str).fillna("")
+            q = _ler_gid(gid)
         except Exception as e:
-            print(f"     ⚠ aba '{aba}': {e}"); continue
-        def col(ini): return next((c for c in q.columns if str(c).strip().lower().startswith(ini)), None)
-        C = {k: col(v) for k, v in {"d":"fecha","c":"color","ad":"anuncio","st":"conjunto","cp":"campaña","us":"fuente","pg":"página"}.items()}
+            print(f"     ⚠ pontuação [{lb}]: {e}"); continue
+        C = {k: _col(q, v) for k, v in {"d":"fecha","em":"email","c":"color","ad":"anuncio","st":"conjunto","cp":"campaña","us":"fuente","pg":"página"}.items()}
         if any(v is None for v in C.values()):
-            print(f"     ⚠ aba '{aba}' indisponível (colunas não encontradas)"); continue
+            print(f"     ⚠ pontuação [{lb}] indisponível (colunas não encontradas)"); continue
         res["ok_cor"] = True
-        q = q[~_eh_teste(q[C["us"]], q[C["pg"]])]
-        q["_d"] = pd.to_datetime(q[C["d"]].str.strip().str[:10], errors="coerce", dayfirst=True)
-        ruins = 0
-        for _, r in q.iterrows():
-            cor = {"V":"V","Á":"A","A":"A","R":"R"}.get(r[C["c"]].strip().upper()[:1])
-            if cor is None or pd.isna(r["_d"]): ruins += 1; continue
-            pago = r[C["us"]].strip().lower()=="meta-ads" and termo in r[C["cp"]].lower()
-            res["rows"].append({"d": r["_d"].strftime("%d/%m/%y"), "c": cor, "p": int(pago), "pg": _pagina(r[C["pg"]]),
-                                "ad": r[C["ad"]].strip() if pago else "", "st": r[C["st"]].strip() if pago else ""})
-        print(f"  ✓ Qualidade [{lb}]: {len(res['rows'])} respostas" + (f" | {ruins} sem cor/data" if ruins else ""))
+        q = q.rename(columns={v: k for k, v in C.items()})[list(C)].apply(lambda s: s.str.strip())
+        q["teste"] = _eh_teste(q["us"], q["pg"])
+        q["dia"] = pd.to_datetime(q["d"].str[:10], errors="coerce", dayfirst=True)
+        q["cor"] = q["c"].str.upper().str[:1].map({"V":"V","Á":"A","A":"A","R":"R"})
+        q["pago"] = (q["us"].str.lower()=="meta-ads") & q["cp"].str.lower().str.contains(termo, regex=False)
+        v = q[~q["teste"] & q["cor"].notna() & q["dia"].notna()]
+        for _, r in v.iterrows():
+            res["rows"].append({"d": r["dia"].strftime("%d/%m/%y"), "c": r["cor"], "p": int(r["pago"]), "pg": _pagina(r["pg"]),
+                                "ad": r["ad"] if r["pago"] else "", "st": r["st"] if r["pago"] else ""})
+        print(f"  ✓ Qualidade [{lb}]: {len(v)} respostas | {int(q['teste'].sum())} teste(s) fora | {int((~q['teste']).sum())-len(v)} sem cor/data")
+        if lb in LCT_PESQ:
+            try: _pesquisa_lct(lb, q)
+            except Exception as e: print(f"     ⚠ pesquisa [{lb}]: {e}")
     return out
+
+def _pesquisa_lct(lb, q):
+    p = _ler_gid(LCT_PESQ[lb])
+    cd, ce = _col(p, "marca temporal"), _col(p, "dirección de correo")
+    if cd is None or ce is None: print(f"     ⚠ pesquisa [{lb}]: colunas não encontradas"); return
+    # cruza por e-mail + minuto da resposta; se não achar, só pelo e-mail
+    ch = lambda e, d: (e.strip().lower(), pd.to_datetime(d, errors="coerce", dayfirst=True))
+    exato, por_email = {}, {}
+    for _, r in q.iterrows():
+        e, d = ch(r["em"], r["d"]); por_email[e] = r
+        if pd.notna(d): exato[(e, d.floor("min"))] = r
+    info = []
+    for e, d in zip(p[ce], p[cd]):
+        e, d = ch(e, d); info.append(exato.get((e, d.floor("min")) if pd.notna(d) else None, por_email.get(e)))
+    manter = [i for i, r in enumerate(info) if not (r is not None and r["teste"]) and p[cd].iloc[i].strip()]
+    info = [info[i] for i in manter]; p = p.iloc[manter].reset_index(drop=True)
+    # fora: e-mail, telefone, respostas abertas e consentimento
+    fora = [c for c in p.columns if c==ce or str(c).lower().startswith(("exprésate","protección de datos")) or "whatsapp" in str(c).lower()]
+    p = p.drop(columns=fora).replace("", None)
+    val = lambda r, k: (r[k] if r is not None and "no encontrado" not in r[k].lower() else None) or None
+    for col, k in (("utm_source","us"),("utm_campaign","cp"),("utm_content","ad")): p[col] = [val(r, k) for r in info]
+    pes = pesquisa_process(p, len(QUALI_REG.get(lb, [])))
+    pes["filtros"].pop("utm_medium", None)
+    if len(pes["rows"]) == len(p):
+        nomes = {"V":"VERDE","A":"ÁMBAR","R":"ROJO"}
+        for row, r in zip(pes["rows"], info): row["color"] = nomes.get(r["cor"], "(vazio)") if r is not None else "(vazio)"
+        tem = {row["color"] for row in pes["rows"]}
+        pes["filtros"] = {"color": [c for c in ("VERDE","ÁMBAR","ROJO","(vazio)") if c in tem], **pes["filtros"]}
+    PESQUISA_LCT[lb] = pes
+    print(f"  ✓ Pesquisa [{lb}]: {pes['total']} respostas | {len(pes['perguntas'])} perguntas")
 
 def apply_crm_leads(df):
     """Troca os leads do Meta pelos leads do CRM nos lançamentos de LEADS_CRM_ABA.
@@ -1178,6 +1220,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
     html=replace_js_const(html,"AC_DATA_LCT",     AC_DATA_LCT)
     html=replace_js_const(html,"QUALI",           quali or False)
+    html=replace_js_const(html,"PESQUISA_LCT",    PESQUISA_LCT)
     html=replace_js_const(html,"CRIPUB",          cripub if (USAR_CRIPUB and cripub) else False)
     html=replace_js_const(html,"MOSTRAR_TUDO",    MOSTRAR_TUDO)
     html=replace_js_const(html,"DATA_GERACAO",     hoje_madrid().strftime("%Y-%m-%d"))
