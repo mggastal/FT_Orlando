@@ -257,7 +257,7 @@ details.desk-only{display:block!important;}
 /* ═══ MODAL DRILL-DOWN PESQUISA ═══ */
 .dm-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto;}
 .dm-overlay.open{display:flex;}
-.dm-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:900px;margin:auto;overflow:hidden;}
+.dm-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:1120px;margin:auto;overflow:hidden;}
 .dm-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;}
 .dm-hd-ttl{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;line-height:1.3;}
 .dm-hd-sub{font-size:11px;color:var(--muted);margin-top:3px;}
@@ -268,20 +268,25 @@ details.desk-only{display:block!important;}
 .dm-toggle button{border:none;background:transparent;padding:5px 12px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;}
 .dm-toggle button.on{background:var(--accent,#0ea5e9);color:#fff;}
 .dm-body{padding:16px 22px 22px;max-height:65vh;overflow-y:auto;}
-.dm-utm-grp{margin-bottom:22px;}
-.dm-utm-grp:last-child{margin-bottom:0;}
-.dm-utm-ttl{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px dashed var(--border);}
-.dm-row{margin-bottom:14px;}
-.dm-row-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px;}
-.dm-row-lbl{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;}
-.dm-row-n{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;}
-.dm-bar{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--surface2);}
-.dm-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;min-width:0;transition:opacity .15s;}
-.dm-seg:hover{opacity:.85;}
-.dm-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
-.dm-leg-item{display:flex;align-items:center;gap:5px;font-size:11px;}
-.dm-leg-dot{width:11px;height:11px;border-radius:3px;flex:0 0 11px;}
-
+.pz-more{font-size:11px;font-weight:600;color:var(--accent,#B8860B);margin-top:10px;text-align:right;}
+.hm-wrap{overflow-x:auto;}
+.hm{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px;}
+.hm thead th{font-size:11px;font-weight:600;color:var(--muted);text-align:center;vertical-align:bottom;padding:4px 6px 8px;cursor:pointer;line-height:1.25;min-width:84px;max-width:150px;white-space:normal;text-transform:none;letter-spacing:0;background:none;border:none;}
+.hm thead th:first-child,.hm tbody th{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1;}
+.hm tbody th{font-weight:600;padding:8px 10px 8px 2px;min-width:130px;max-width:260px;overflow-wrap:anywhere;line-height:1.3;border:none;color:var(--text);}
+.hm tbody td{border:none;}
+.hm .hm-n{color:var(--muted);text-align:center;min-width:64px;}
+.hm .hm-c{text-align:center;font-weight:700;font-size:13px;border-radius:6px;padding:9px 6px;color:var(--text);background:var(--surface2);white-space:nowrap;}
+.hm .hm-c.dk{color:#fff;} .hm .hm-c.z{color:var(--muted2);font-weight:400;}
+.hm i,.hm-leg i{font-style:normal;font-size:9px;margin-left:5px;display:inline-block;padding:1px 4px;border-radius:4px;background:#fff;vertical-align:1px;}
+.hm i.up,.hm-leg i.up{color:#15803d;} .hm i.dn,.hm-leg i.dn{color:#b91c1c;}
+.hm tr.ref th,.hm tr.ref td{padding-bottom:11px;padding-top:11px;} .hm tr.ref th{font-weight:800;} .hm tr.ref .hm-c{outline:1.5px solid var(--border);}
+.hm tr.sm{opacity:.72;}
+.hm-more td{cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:6px;padding:9px 10px!important;}
+.hm-more:hover td{color:var(--text);}
+.hm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;}
+.hm-leg{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6;} .hm-leg i{margin-left:0;border:1px solid var(--border);}
+.hm-av{font-size:12px;background:rgba(234,179,8,.13);border:1px solid rgba(234,179,8,.4);border-radius:8px;padding:9px 12px;margin-bottom:12px;}
 .dm-tip{position:fixed;z-index:10001;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:7px 10px;font-size:11px;display:none;max-width:240px;}
 .dm-tip.on{display:block;}
 .dm-tip-row{display:flex;align-items:center;gap:6px;margin-bottom:2px;}
@@ -961,7 +966,15 @@ const TRANSLATIONS = {
     lp_ch_tx:         'Taxa Conv. LP',
     p_sem_utm:        '(sem preenchimento)',
     p_respostas_txt:  'respostas',
-    drill_visao:      'Visão:',
+    drill_ver_por:    'Ver por:',
+    drill_media:      'Média geral',
+    drill_outras:     'Outras',
+    drill_de:         'de',
+    drill_poucas:     'Ainda há poucas respostas por origem: leia como indício, não como tendência.',
+    drill_menos:      'Mais {n} com menos de {m} respostas cada ({r} no total)',
+    drill_abrir:      'Ver por origem',
+    drill_leg:        'Cada linha soma 100%. Quanto mais escuro, mais gente deu aquela resposta. Clique no cabeçalho para ordenar.',
+    drill_leg2:       '= {d} pontos ou mais acima ou abaixo da média geral (só em linhas com {m} respostas ou mais).',
     drill_abs:        'Nº',
     drill_resp:       'resp.',
     drill_semdados:   'Sem dados para esta combinação',
@@ -1191,7 +1204,15 @@ const TRANSLATIONS = {
     lp_ch_tx:         'Tasa Conv. LP',
     p_sem_utm:        '(sin completar)',
     p_respostas_txt:  'respuestas',
-    drill_visao:      'Vista:',
+    drill_ver_por:    'Ver por:',
+    drill_media:      'Media general',
+    drill_outras:     'Otras',
+    drill_de:         'de',
+    drill_poucas:     'Todavía hay pocas respuestas por origen: léelo como indicio, no como tendencia.',
+    drill_menos:      'Otros {n} con menos de {m} respuestas cada uno ({r} en total)',
+    drill_abrir:      'Ver por origen',
+    drill_leg:        'Cada fila suma 100%. Cuanto más oscuro, más gente dio esa respuesta. Haz clic en el encabezado para ordenar.',
+    drill_leg2:       '= {d} puntos o más por encima o por debajo de la media general (solo en filas con {m} respuestas o más).',
     drill_abs:        'Nº',
     drill_resp:       'resp.',
     drill_semdados:   'Sin datos para esta combinación',
@@ -2686,10 +2707,10 @@ const PIZZA_COLS=['#3b82f6','#60a5fa','#1d4ed8','#93c5fd','#1e40af','#bfdbfe','#
 function renderPesquisa(){
   if(!_pes()) return;
   let totalLeads=_pes().total_leads||0, resp=_pes().total;
-  if(_pesL()){   // página própria do lançamento: respostas e leads seguem o filtro de data
-    resp=_pes().rows.filter(r=>!r._d||_acInPeriodo(r._d)).length;
-    if(_acLct()) totalLeads=_acLct().raw.filter(r=>_acInPeriodo(r.d)).length;
-  }
+  // respostas e leads seguem o filtro de data
+  resp=_pes().rows.filter(r=>!r._d||_acInPeriodo(r._d)).length;
+  const srcLd=_pesL()?_acLct():(AC_DATA||null);
+  if(srcLd&&srcLd.raw) totalLeads=srcLd.raw.filter(r=>_acInPeriodo(r.d)).length;
   const taxa=totalLeads>0?r2(resp/totalLeads*100):null;
   document.getElementById('pesKpis').innerHTML=`
     <div class="kpi" style="--kc:#3b82f6"><div class="kpi-lbl">${t('p_respostas')}</div><div class="kpi-val">${fN(resp)}</div><div class="kpi-sub">${t('p_na_pesq')}</div></div>
@@ -2702,9 +2723,9 @@ function renderPesquisa(){
 const UTM_LABELS_MAP={
   color:        {PT:'Qualidade do lead', ES:'Calidad del lead'},
   utm_source:   {PT:'Origem',   ES:'Origen'},
-  utm_medium:   {PT:'Meio',     ES:'Medio'},
+  utm_medium:   {PT:'Meio / público', ES:'Medio / público'},
   utm_campaign: {PT:'Campanha', ES:'Campaña'},
-  utm_content:  {PT:'Conteúdo', ES:'Contenido'},
+  utm_content:  {PT:'Criativo', ES:'Creativo'},
 };
 
 function pesVal(v){ const k={'VERDE':'ql_V','ÁMBAR':'ql_A','ROJO':'ql_R'}[v]; return v==='(vazio)'?t('p_sem_utm'):(k?t(k):v); }
@@ -2773,14 +2794,7 @@ function cleanQ(s){ return String(s).replace(/\s+/g,' ').trim(); }
 
 
 // janela de dias (dd/mm) do período ativo — compartilhada pelo gráfico diário e pelas pizzas
-function pesJanelaDias(){
-  if(_pesL()) return {has:d=>_acInPeriodo(d)};
-  try{
-    const base=applyPeriod(META_DAILY && (filtroLct?META_DAILY.lct:META_DAILY.all));
-    if(base&&base.days) return new Set(base.days);
-  }catch(e){}
-  return null;
-}
+function pesJanelaDias(){ return {has:d=>_acInPeriodo(d)}; }
 
 // ═══ GRÁFICO RESPOSTAS/DIA (aba Pesquisa) ═══
 function renderPesDaily(filteredRows){
@@ -2836,6 +2850,7 @@ function buildPizzas(){
       <div class="pz-q">${cleanQ(p)}</div>
       <div class="pz-cw"><canvas id="pz_${i}"></canvas></div>
       <div class="pz-leg" id="pzl_${i}"></div>
+      <div class="pz-more">${t('drill_abrir')} →</div>
     </div>`).join('');
   _pes().perguntas.forEach((p,i)=>{
     const counts={};
@@ -2863,99 +2878,103 @@ function buildPizzas(){
 
 
 // ═══ DRILL-DOWN PESQUISA (modal por pergunta × origem) ═══
-var drillState={q:null, mode:'pct'};
+// Tabela de calor: linhas = origem, colunas = respostas, 1ª linha = média geral para comparar.
+var drillState={q:null, mode:'pct', dim:null, sort:null, small:false};
+const DRILL_MIN=5;    // origem com menos respostas que isso fica recolhida (100% de 1 pessoa engana)
+const DRILL_SETA=10;   // mínimo de respostas da linha para mostrar seta
+const DRILL_DIF=10;   // pontos acima/abaixo da média geral para ganhar seta
+const DRILL_COLS=6;   // respostas em coluna própria; o resto soma em "Outras"
 
+function _drOk(v){ return v&&v!=='null'&&v!=='undefined'; }
+// respostas em faixa (idade, faturamento, experiência) saem na ordem natural; as demais, da mais comum para a menos
+function _drOrdem(cnt){
+  const ks=Object.keys(cnt), num=k=>{ const m=k.replace(/(\d)[.](?=\d{3})/g,'$1').match(/\d+/); return m?+m[0]:null; };
+  const comNum=ks.filter(k=>num(k)!=null);
+  if(ks.length>1 && comNum.length>=ks.length*0.5){
+    const pos=k=>{ const n=num(k); if(n==null) return /todav|aún|aun|\bno\b/i.test(k)?-1:1e12; return n+(/^menos/i.test(k)?-0.5:/^m[áa]s/i.test(k)||/o más|o mas/i.test(k)?0.5:0); };
+    return {ks:ks.sort((a,b)=>pos(a)-pos(b)),faixa:true};
+  }
+  return {ks:ks.sort((a,b)=>cnt[b]-cnt[a]),faixa:false};
+}
 function openDrill(qIndex){
   const p=_pes().perguntas[qIndex];
   if(!p) return;
-  drillState.q=p;
-  // aplica os mesmos filtros UTM ativos
+  drillState.q=p; drillState.sort=null; drillState.small=false;
   let rows=_pes().rows;
   Object.entries(pesFilters).forEach(function(e){
-    const utm=e[0], vals=e[1];
-    if(!vals||vals.size===0) return;
-    rows=rows.filter(function(r){return vals.has(r[utm]);});
+    if(!e[1]||e[1].size===0) return;
+    rows=rows.filter(function(r){return e[1].has(r[e[0]]);});
   });
-  drillState.rows=rows;
-
+  const jan=pesJanelaDias();   // mesmo período das pizzas
+  if(jan) rows=rows.filter(r=>!r._d||jan.has(r._d));
+  drillState.rows=rows=rows.filter(r=>_drOk(r[p]));
+  const dims=_drDims();
+  if(!dims.includes(drillState.dim)){   // começa na primeira visão que tem o que comparar
+    drillState.dim=dims.find(d=>d!=='color'&&new Set(rows.map(r=>r[d])).size>1)||dims[0]||null;
+  }
   document.getElementById('drillTtl').textContent=cleanQ(p);
-  const nResp=rows.filter(function(r){return r[p]&&r[p]!=='null'&&r[p]!=='undefined';}).length;
-  document.getElementById('drillSub').textContent=function(n){return n+' '+t('p_respostas_txt');}(nResp);
-  document.getElementById('drillModeLbl').textContent=t('drill_visao');
-  document.getElementById('drillToggle').innerHTML=
-    '<button id="dmPct" class="'+(drillState.mode==='pct'?'on':'')+'" onclick="setDrillMode(\'pct\')">%</button>'+
-    '<button id="dmAbs" class="'+(drillState.mode==='abs'?'on':'')+'" onclick="setDrillMode(\'abs\')">'+t('drill_abs')+'</button>';
+  document.getElementById('drillSub').textContent=rows.length+' '+t('p_respostas_txt');
   renderDrill();
   document.getElementById('drillModal').classList.add('open');
   document.body.style.overflow='hidden';
 }
+function _drDims(){ return Object.keys(_pes().filtros||{}).filter(k=>(_pes().filtros[k]||[]).length); }
 function closeDrill(){
   document.getElementById('drillModal').classList.remove('open');
   document.body.style.overflow='';
 }
-function setDrillMode(m){
-  drillState.mode=m;
-  document.getElementById('dmPct').classList.toggle('on',m==='pct');
-  document.getElementById('dmAbs').classList.toggle('on',m==='abs');
-  renderDrill();
-}
+function setDrillMode(m){ drillState.mode=m; renderDrill(); }
+function setDrillDim(d){ drillState.dim=d; drillState.sort=null; drillState.small=false; renderDrill(); }
+function setDrillSort(k){ const o=drillState.sort; drillState.sort=(o&&o.k===k)?{k:k,d:-o.d}:{k:k,d:k==='o'?1:-1}; renderDrill(); }
+function togDrillSmall(){ drillState.small=!drillState.small; renderDrill(); }
 
 function renderDrill(){
-  const p=drillState.q, rows=drillState.rows, mode=drillState.mode;
-  // ordem global das respostas (para cores consistentes) — pela frequência total
-  const globalCounts={};
-  rows.forEach(function(r){var v=r[p];if(v&&v!=='null'&&v!=='undefined')globalCounts[v]=(globalCounts[v]||0)+1;});
-  const answers=Object.entries(globalCounts).sort(function(a,b){return b[1]-a[1];}).map(function(e){return e[0];});
-  const colorOf={}; answers.forEach(function(a,i){colorOf[a]=PIZZA_COLS[i%PIZZA_COLS.length];});
+  const p=drillState.q, rows=drillState.rows, mode=drillState.mode, dim=drillState.dim, E=_dsEsc;
+  document.getElementById('drillModeLbl').textContent=t('drill_ver_por');
+  document.getElementById('drillDims').innerHTML=_drDims().map(d=>`<button class="${d===dim?'on':''}" onclick="setDrillDim('${d}')">${(UTM_LABELS_MAP[d]||{})[currentLang]||d}</button>`).join('');
+  document.getElementById('drillToggle').innerHTML=`<button class="${mode==='pct'?'on':''}" onclick="setDrillMode('pct')">%</button><button class="${mode==='abs'?'on':''}" onclick="setDrillMode('abs')">${t('drill_abs')}</button>`;
+  const body=document.getElementById('drillBody');
+  if(!rows.length||!dim){ body.innerHTML=`<div style="text-align:center;color:var(--muted);padding:30px;font-size:12px">${t('drill_semdados')}</div>`; return; }
 
-  // UTMs que têm filtro
-  const utms=Object.keys(_pes().filtros||{}).filter(function(k){return (_pes().filtros[k]||[]).length;});
-  var html='';
-  utms.forEach(function(utm){
-    const vals=_pes().filtros[utm];
-    var grp='<div class="dm-utm-grp"><div class="dm-utm-ttl">'+(function(u){return (UTM_LABELS_MAP[u]||{})[currentLang]||u;}(utm))+'</div>';
-    var anyRow=false;
-    vals.forEach(function(val){
-      // respostas dessa origem que responderam a pergunta
-      const sub=rows.filter(function(r){return r[utm]===val && r[p] && r[p]!=='null' && r[p]!=='undefined';});
-      if(!sub.length) return;
-      anyRow=true;
-      const cnt={}; sub.forEach(function(r){cnt[r[p]]=(cnt[r[p]]||0)+1;});
-      const totalRow=sub.length;
-      const label=pesVal(val);
-      var segs=answers.filter(function(a){return cnt[a];}).map(function(a){
-        const n=cnt[a], pct=n/totalRow*100;
-        const w=mode==='pct'?pct:(n/__MAXROW__(rows,p,utm,vals)*100);
-        const showTxt=pct>=8;
-        const txt=mode==='pct'?(pct.toFixed(0)+'%'):String(n);
-        return '<div class="dm-seg" style="width:'+w+'%;background:'+colorOf[a]+'" '
-          +'data-a="'+encodeURIComponent(a)+'" data-n="'+n+'" data-p="'+pct.toFixed(1)+'" data-c="'+colorOf[a]+'" '
-          +'onmouseenter="dmTipShow(event)" onmousemove="dmTipMove(event)" onmouseleave="dmTipHide()">'+(showTxt?txt:'')+'</div>';
-      }).join('');
-      grp+='<div class="dm-row"><div class="dm-row-hd"><div class="dm-row-lbl" title="'+label+'">'+label+'</div>'+
-        '<div class="dm-row-n">'+totalRow+' '+t('drill_resp')+'</div></div>'+
-        '<div class="dm-bar">'+segs+'</div></div>';
-    });
-    grp+='</div>';
-    if(anyRow) html+=grp;
-  });
+  // colunas
+  const tot={}; rows.forEach(r=>tot[r[p]]=(tot[r[p]]||0)+1);
+  const ord=_drOrdem(tot), all=ord.ks;
+  let cols=all, resto=[];
+  if(!ord.faixa && all.length>DRILL_COLS+1){   // faixas (idade, faturamento…) mostram todas as colunas
+    let tp=[...all].sort((a,b)=>tot[b]-tot[a]).slice(0,DRILL_COLS); const f=tp.filter(a=>tot[a]/rows.length>=0.02&&tot[a]>1);
+    const top=new Set(f.length>1?f:tp);
+    cols=all.filter(a=>top.has(a)); resto=all.filter(a=>!top.has(a));
+  }
+  const defs=cols.map((a,i)=>({k:'c'+i,l:a,has:v=>v===a}));
+  if(resto.length){ const st=new Set(resto); defs.push({k:'rest',l:t('drill_outras')+' ('+resto.length+')',ttl:resto.join(' · '),has:v=>st.has(v)}); }
 
-  // legenda global
-  var leg='<div class="dm-legend">'+answers.map(function(a){
-    return '<div class="dm-leg-item"><span class="dm-leg-dot" style="background:'+colorOf[a]+'"></span>'+a+'</div>';
-  }).join('')+'</div>';
+  // linhas
+  const mk=(lbl,sub)=>{ const o={l:lbl,n:sub.length}; defs.forEach(c=>o[c.k]=sub.filter(r=>c.has(r[p])).length); return o; };
+  const g={}; rows.forEach(r=>{ const v=r[dim]||'(vazio)'; (g[v]=g[v]||[]).push(r); });
+  const media=mk(t('drill_media'),rows);
+  const list=Object.entries(g).map(([v,sub])=>Object.assign(mk(dim==='utm_campaign'?campCurta(pesVal(v)):pesVal(v),sub),{full:pesVal(v),raw:v}));
+  const so=drillState.sort, pc=(o,k)=>o.n?o[k]/o.n*100:0;
+  const qual={'VERDE':0,'ÁMBAR':1,'ROJO':2};
+  list.sort((a,b)=>{
+    if(so){ const x=so.k==='o'?a.l.localeCompare(b.l):so.k==='n'?a.n-b.n:(mode==='pct'?pc(a,so.k)-pc(b,so.k):a[so.k]-b[so.k]); return x*so.d||b.n-a.n; }
+    if(dim==='color') return (qual[a.raw]??9)-(qual[b.raw]??9);
+    return b.n-a.n; });
+  let main=list.filter(o=>o.n>=DRILL_MIN), small=list.filter(o=>o.n<DRILL_MIN);
+  const poucas=!main.length; if(poucas||dim==='color'){ main=list; small=[]; }
 
-  document.getElementById('drillBody').innerHTML=(html||('<div style="text-align:center;color:var(--muted);padding:30px;font-size:12px">'+t('drill_semdados')+'</div>'))+leg;
-}
-
-// maior total de linha (para escala do modo absoluto) dentro de uma UTM
-function __MAXROW__(rows,p,utm,vals){
-  var mx=1;
-  vals.forEach(function(val){
-    const n=rows.filter(function(r){return r[utm]===val && r[p] && r[p]!=='null' && r[p]!=='undefined';}).length;
-    if(n>mx) mx=n;
-  });
-  return mx;
+  const ar=k=>so&&so.k===k?(so.d<0?' ▼':' ▲'):'';
+  const cell=(o,c,ref)=>{
+    const v=pc(o,c.k), dif=v-pc(media,c.k), a=o[c.k]?(0.10+Math.min(v,100)/100*0.75):0;
+    const seta=(!ref&&o.n>=DRILL_SETA&&Math.abs(dif)>=DRILL_DIF)?`<i class="${dif>0?'up':'dn'}">${dif>0?'▲':'▼'}</i>`:'';
+    const tip=`${o.full||o.l}: ${o[c.k]} ${t('drill_de')} ${o.n} (${v.toFixed(0)}%) · ${t('drill_media')}: ${pc(media,c.k).toFixed(0)}%`;
+    return `<td class="hm-c${a>0.58?' dk':''}${o[c.k]?'':' z'}" style="${a?`background:rgba(37,99,235,${a.toFixed(2)})`:''}" title="${E(tip)}">${o[c.k]?(mode==='pct'?v.toFixed(0)+'%':fN(o[c.k])):'–'}${seta}</td>`; };
+  const cor={'VERDE':'#15803d','ÁMBAR':'#eab308','ROJO':'#b91c1c'};
+  const row=(o,cls)=>`<tr class="${cls||''}"><th title="${E(o.full||o.l)}">${cor[o.raw]?`<span class="hm-dot" style="background:${cor[o.raw]}"></span>`:''}${E(o.l)}</th><td class="hm-n">${fN(o.n)}</td>${defs.map(c=>cell(o,c,cls==='ref')).join('')}</tr>`;
+  const nS=small.reduce((x,o)=>x+o.n,0);
+  body.innerHTML=(poucas?`<div class="hm-av">${t('drill_poucas')}</div>`:'')+
+    `<div class="hm-wrap"><table class="hm"><thead><tr><th onclick="setDrillSort('o')">${(UTM_LABELS_MAP[dim]||{})[currentLang]||dim}${ar('o')}</th><th class="hm-n" onclick="setDrillSort('n')">${t('p_respostas')}${ar('n')}</th>${defs.map(c=>`<th onclick="setDrillSort('${c.k}')" title="${E(c.ttl||c.l)}">${E(c.l)}${ar(c.k)}</th>`).join('')}</tr></thead>
+     <tbody>${row(media,'ref')}${main.map(o=>row(o)).join('')}${small.length?`<tr class="hm-more" onclick="togDrillSmall()"><td colspan="${defs.length+2}">${drillState.small?'▾':'▸'} ${cpTf('drill_menos',{n:small.length,m:DRILL_MIN,r:nS})}</td></tr>`:''}${drillState.small?small.map(o=>row(o,'sm')).join(''):''}</tbody></table></div>
+     <div class="hm-leg">${t('drill_leg')} <i class="up">▲</i> <i class="dn">▼</i> ${cpTf('drill_leg2',{d:DRILL_DIF,m:DRILL_SETA})}</div>`;
 }
 
 // ═══ CONTROLES ═══
@@ -3762,6 +3781,7 @@ function closeSb(){document.getElementById('sidebar').classList.remove('open');d
       </div>
       <div class="dm-toolbar">
         <span style="font-size:11px;color:var(--muted);font-weight:600" id="drillModeLbl"></span>
+        <div class="dm-toggle" id="drillDims"></div><span style="flex:1"></span>
         <div class="dm-toggle" id="drillToggle"></div>
       </div>
       <div class="dm-body" id="drillBody"></div>
