@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title id="pageTab">Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <style>
@@ -28,8 +28,8 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 /* SIDEBAR */
 .sb{background:#0f1523;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
 .sb-logo{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07);}
-.logo-box{min-width:34px;height:34px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;white-space:nowrap;}
-.logo-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;}
+.logo-box{min-width:34px;height:34px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;white-space:nowrap;}
+.logo-name{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:#fff;}
 .logo-sub{font-size:10px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px;}
 .sb-nav{padding:10px 8px;flex:1;}
 .sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,.4);font-size:12px;font-weight:500;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
@@ -39,7 +39,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .sb-lct{margin:0 16px 12px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);}
 .sb-lct-lbl{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;}
 .sb-ft{margin-top:auto;padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;text-decoration:none;opacity:.75;transition:opacity .2s}.sb-ft:hover{opacity:1}.sb-ft span{font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;font-weight:600}.sb-ft img{width:110px;height:auto}
-.sb-lct-val{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;}
+.sb-lct-val{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:#fff;}
 .sb-footer{padding:10px 16px;border-top:1px solid rgba(255,255,255,.05);}
 .sb-footer span{font-size:10px;color:rgba(255,255,255,.25);}
 
@@ -47,7 +47,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .main{display:flex;flex-direction:column;min-width:0;}
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(0,0,0,.12);gap:8px;overflow:hidden;}
 .topbar-l{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-.page-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.page-title{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;}
 .live-badge{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
 .pulse{width:5px;height:5px;border-radius:50%;animation:pulse 2s infinite;}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
@@ -89,12 +89,12 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;position:relative;overflow:hidden;box-shadow:var(--sh);}
 .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,#e2e8f0);}
 .kpi-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:5px;}
-.kpi-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;line-height:1;color:var(--kc,var(--text));margin-bottom:2px;}
+.kpi-val{font-family:'DM Sans',sans-serif;font-size:20px;font-weight:700;line-height:1;color:var(--kc,var(--text));margin-bottom:2px;}
 .kpi-sub{font-size:10px;color:var(--muted);}
 
 /* FUNIL */
 .funnel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:14px;box-shadow:var(--sh);}
-.funnel-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:16px;}
+.funnel-title{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;margin-bottom:16px;}
 .funnel-steps{display:flex;flex-direction:column;gap:0;}
 .f-step{display:flex;flex-direction:column;}
 .f-bar{height:40px;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;transition:width .4s;min-width:110px;}
@@ -107,7 +107,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 
 /* CHARTS */
 .cc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--sh);min-width:0;overflow:hidden;}
-.cc-t{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:2px;}
+.cc-t{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;margin-bottom:2px;}
 .cc-s{font-size:11px;color:var(--muted);margin-bottom:10px;}
 .cw{position:relative;width:100%;overflow:hidden;}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
@@ -119,12 +119,12 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .daily-row{display:grid;grid-template-columns:72px 1fr;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);margin-bottom:10px;}
 .daily-side{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;border-right:1px solid var(--border);background:var(--surface2);}
 .ds-lbl{font-size:8px;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:3px;text-align:center;}
-.ds-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;text-align:center;}
+.ds-val{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;text-align:center;}
 .daily-main{padding:12px 14px 10px 10px;}
-.daily-ttl{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+.daily-ttl{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;}
 
 /* SECTION */
-.sec-hd{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:10px;}
+.sec-hd{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;margin-bottom:10px;}
 .section{margin-bottom:20px;}
 
 /* TABELAS */
@@ -161,7 +161,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .seg-card thead th.num{text-align:right;}
 .seg-card tbody td{padding:6px 10px;font-size:11px;border-bottom:1px solid var(--border);}
 .seg-card tbody tr:last-child td{border-bottom:none;}
-.seg-ttl{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:8px;}
+.seg-ttl{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;margin-bottom:8px;}
 
 /* PIZZA */
 .pizza-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:14px;}
@@ -177,7 +177,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 /* PESQUISA FILTROS */
 .pes-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
 .filter-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:var(--sh);}
-.filter-box-ttl{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.filter-box-ttl{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
 .utm-groups{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .utm-grp-lbl{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
 .utm-list{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow-y:auto;}
@@ -326,7 +326,7 @@ details.desk-only{display:block!important;}
 .crm-utm-grid{display:grid;grid-template-columns:1fr;gap:14px;}
 @media(min-width:1400px){.crm-utm-grid{grid-template-columns:1fr 1fr;}}
 .crm-utm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);}
-.crm-utm-card h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin:0 0 2px;display:flex;align-items:center;gap:6px;}
+.crm-utm-card h4{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;margin:0 0 2px;display:flex;align-items:center;gap:6px;}
 .crm-utm-card .utm-sub{font-size:10px;color:var(--muted);margin-bottom:10px;}
 .crm-utm-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:11px;}
 .crm-utm-row:first-of-type{border-top:none;}
@@ -473,6 +473,7 @@ details.desk-only{display:block!important;}
         <button class="pb" id="btnLangES" onclick="setLang('ES',this)">ES</button>
       </div>
       <div class="period-bar">
+        <button class="pb" id="pbHoje" onclick="setHoje(this)" data-i18n="period_hoje">Hoje</button>
         <button class="pb" onclick="setPeriod(1,this)" data-i18n="period_ontem">Ontem</button>
         <button class="pb" onclick="setPeriod(7,this)">7d</button>
         <button class="pb" onclick="setPeriod(14,this)">14d</button>
@@ -626,7 +627,7 @@ details.desk-only{display:block!important;}
     <!-- COMPARAR LPs -->
     <div class="page-section" id="page-lp">
       <div style="margin-bottom:16px">
-        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700" data-i18n="nav_lp">Comparar LPs</div>
+        <div style="font-family:'DM Sans',sans-serif;font-size:17px;font-weight:700" data-i18n="nav_lp">Comparar LPs</div>
         <div style="font-size:12px;color:var(--muted)" id="lpSubtitle"></div>
       </div>
       <div id="lpCompWrap"></div>
@@ -724,12 +725,12 @@ details.desk-only{display:block!important;}
     <div class="page-section" id="page-pesquisa">
       <div class="krow pes-kpis" id="pesKpis"></div>
       <div class="pes-daily-card" id="pesDailyCard" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh)">
-        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px" data-i18n="pes_daily_ttl">Respostas por Dia</div>
+        <div style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px" data-i18n="pes_daily_ttl">Respostas por Dia</div>
         <div style="font-size:11px;color:var(--muted);margin-bottom:10px" data-i18n="pes_daily_sub">adapta ao período e filtros selecionados</div>
         <div style="height:180px"><canvas id="chPesDaily"></canvas></div>
       </div>
             <details class="filter-box" style="padding:0">
-        <summary style="padding:12px 14px;cursor:pointer;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none;">
+        <summary style="padding:12px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none;">
           <span data-i18n="filtrar_origem">Filtrar respostas por origem</span> <span style="font-size:13px;color:var(--muted2)">▾</span>
         </summary>
         <div style="padding:0 14px 12px;">
@@ -758,6 +759,7 @@ const META_DAILY_CAMPS = null;
 const META_RAW_CAMP = null;
 const META_TABLES = null;
 const DATA_GERACAO = null;
+const HORA_GERACAO = null;   // "26/12 15:05" no fuso de Madri
 const META_BD = null;
 const PESQUISA = null;
 const PESQUISA_LCT = {};   // {lançamento: pesquisa própria} → tem prioridade sobre PESQUISA
@@ -774,6 +776,8 @@ function _acLct(){ return (typeof AC_DATA_LCT!=='undefined' && AC_DATA_LCT && AC
 const CRIPUB = null;
 const QUALI = null;   // {lançamento: {rows:[{d,c,p,pg,ad,st}], regs:[{d,pg,p}], ok_reg, ok_cor}} → semáforo da pesquisa
 function _ql(){ return (QUALI && QUALI[filtroAtivo]) || null; }
+const LCT_LP = {};   // {lançamento: {P1:"A",P2:"B"}} → comparativo de LPs pelo campo PÁGINA (nomenclatura FT)
+function _lpL(){ return (LCT_LP && LCT_LP[filtroAtivo]) || null; }
 const LCT_DISTRIB = [];   // lançamentos de distribuição/envolvimento (página própria)
 const DISTRIB = null;
 function _distrib(){ return Array.isArray(LCT_DISTRIB) && LCT_DISTRIB.includes(filtroAtivo); }
@@ -856,6 +860,9 @@ const TRANSLATIONS = {
     cp_por_camp:      'Por campanha',
     ranking_publicos:'Ranking de Públicos', pub_sub:'conjuntos somados por nome · clique no cabeçalho para ordenar', pub_col:'Público', pub_temp:'Temp.', pub_camps:'Camp.', pub_quente:'Quente', pub_frio:'Frio',
     seg_fonte_meta:   'leads do Meta Ads (sem recorte no CRM)',
+    period_hoje:      'Hoje',
+    atualizado_em:    'Atualizado',
+    hora_esp:         'hora da Espanha',
     period_ontem:     'Ontem',
     period_tudo:      'Tudo',
     lct_tudo:         'Tudo',
@@ -1093,6 +1100,9 @@ const TRANSLATIONS = {
     cp_por_camp:      'Por campaña',
     ranking_publicos:'Ranking de Públicos', pub_sub:'conjuntos sumados por nombre · haz clic en el encabezado para ordenar', pub_col:'Público', pub_temp:'Temp.', pub_camps:'Camp.', pub_quente:'Caliente', pub_frio:'Frío',
     seg_fonte_meta:   'leads de Meta Ads (sin desglose en el CRM)',
+    period_hoje:      'Hoy',
+    atualizado_em:    'Actualizado',
+    hora_esp:         'hora de España',
     period_ontem:     'Ayer',
     period_tudo:      'Todo',
     lct_tudo:         'Todo',
@@ -1326,6 +1336,7 @@ function setLang(lang, btn){
   localStorage.setItem('lct-lang',lang);
   document.querySelectorAll('.lang-bar .pb').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
+  _updLive();
   buildLctBar();
   applyI18n();
   rerenderActive();
@@ -1372,6 +1383,7 @@ const GRID=()=>DARK()?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
 const bf={family:"'DM Sans',sans-serif",size:10};
 
 // ═══ FILTROS DE DADOS ═══
+function _updLive(){ const e=document.getElementById('liveTxt'); if(e&&HORA_GERACAO){ e.textContent=t('atualizado_em')+' '+HORA_GERACAO; e.parentElement.title=t('hora_esp'); } }
 function getMK(){return META_KPIS?.[filtroAtivo];}
 function getMDraw(){return META_DAILY?.[filtroAtivo];}
 
@@ -1517,6 +1529,13 @@ function _tempViaCRM(){
   };
 }
 
+// temperatura do período ativo a partir das campanhas (respeita filtro de data e de campanha)
+function _tempMeta(){
+  const o={quente:{spend:0,leads:0},frio:{spend:0,leads:0}};
+  (getMT()?.camps||[]).forEach(c=>{ const k=_tempDaCampanha(c.n); if(k){ o[k].spend+=c.spend||0; o[k].leads+=c.ld||0; } });
+  Object.values(o).forEach(x=>{ x.spend=r2(x.spend); x.cpl=x.leads>0?r2(x.spend/x.leads):null; });
+  return o;
+}
 function buildTemp(temp){
   const card=document.getElementById('tempCard');
   if(!card) return;
@@ -1661,7 +1680,7 @@ function renderMeta(){
   funnelKpis.tx_conv=pv2>0?r2(ld2/pv2*100):null;
   funnelKpis.cpl=ld2>0?r2(spMK/ld2):null;
   setTimeout(()=>buildFunnel(funnelKpis),30);
-  setTimeout(()=>buildTemp(_temAC?_tempViaCRM():getMK()?.temp),30);
+  setTimeout(()=>buildTemp(_temAC?_tempViaCRM():_tempMeta()),30);
 
   // Se houver CRM: injeta a série de leads reais (por dia) no md ANTES de agregar,
   // p/ que aggGran agregue leads reais na mesma granularidade (dia/semana/mês) que o resto.
@@ -1752,32 +1771,24 @@ function calcTableFromRaw(){
   }
   const camps=Object.values(campMap).map(calcRow).sort((a,b)=>b.ld-a.ld);
   const adsets=Object.values(adsetMap).map(calcRow).sort((a,b)=>b.ld-a.ld);
-  const campNamesInPeriod=new Set(camps.map(c=>c.n));
-  const adsetPairs=new Set(adsets.map(a=>a.camp+'|||'+a.n));
-  const allAds=(META_TABLES?.[filtroAtivo]||{})['all']?.ads||[];
-  const adsetTotalMap={};
-  (META_TABLES?.[filtroAtivo]||{})['all']?.adsets?.forEach(a=>{
-    adsetTotalMap[a.camp+'|||'+a.n]={spend:a.spend||0,pur:a.pur||0,imp:a.imp||0,lc:a.lc||0};
-  });
-  const adsetPeriodMap={};
-  adsets.forEach(a=>{ adsetPeriodMap[a.camp+'|||'+a.n]={spend:a.spend||0,pur:a.pur||0,imp:a.imp||0,lc:a.lc||0}; });
-  const ads=allAds
-    .filter(a=>campNamesInPeriod.has(a.camp)&&adsetPairs.has(a.camp+'|||'+a.adset))
-    .map(a=>{
-      const key=a.camp+'|||'+a.adset;
-      const tot=adsetTotalMap[key]; const per=adsetPeriodMap[key];
-      const fSp=tot?.spend>0?(per?.spend||0)/tot.spend:0;
-      const fPur=tot?.pur>0?(per?.pur||0)/tot.pur:0;
-      const fImp=tot?.imp>0?(per?.imp||0)/tot.imp:0;
-      const fLc=tot?.lc>0?(per?.lc||0)/tot.lc:0;
-      const sp=r2((a.spend||0)*fSp);
-      const pur=Math.round((a.pur||0)*fPur);
-      const imp=Math.round((a.imp||0)*fImp);
-      const lc=Math.round((a.lc||0)*fLc);
-      return {...a, spend:sp, pur, imp, lc,
-        ctr:imp>0?r2(lc/imp*100):null,
-        cpa:sp>0&&pur>0?r2(sp/pur):null};
-    });
+  const allT=(META_TABLES?.[filtroAtivo]||{})['all']||{};
+  const allAds=allT.ads||[];
+  // status de campanha/conjunto (as linhas diárias não trazem)
+  const stC={}, stA={};
+  (allT.camps||[]).forEach(c=>stC[c.n]=c.status); (allT.adsets||[]).forEach(a=>stA[a.camp+'|||'+a.n]=a.status);
+  camps.forEach(c=>c.status=stC[c.n]||''); adsets.forEach(a=>a.status=stA[a.camp+'|||'+a.n]||'');
+  // anúncios: soma real das linhas diárias (CRIPUB), não rateio do total
+  const adMap={};
+  if(CRIPUB&&CRIPUB.rows){
+    const ok=cpPeriodFilter();
+    CRIPUB.rows.forEach(r=>{ if(!ok[r[0]]) return;
+      const cb=CRIPUB.combos[r[1]], k=CRIPUB.camps[cb[0]]+'|||'+CRIPUB.adsets[cb[1]]+'|||'+CRIPUB.ads[cb[2]];
+      const o=adMap[k]||(adMap[k]={spend:0,imp:0,lc:0,pv:0,ld:0});
+      o.spend+=r[2];o.imp+=r[3];o.lc+=r[4];o.pv+=r[5];o.ld+=r[6]; });
+  }
+  const ads=allAds.filter(a=>adMap[a.camp+'|||'+a.adset+'|||'+a.n])
+    .map(a=>({...a,...calcRow(adMap[a.camp+'|||'+a.adset+'|||'+a.n])}))
+    .sort((a,b)=>b.ld-a.ld||b.spend-a.spend);
   return {camps, adsets, ads};
 }
 
@@ -1892,6 +1903,10 @@ function acLeadsSet(campName,setName){ return acLeadsCount(campName, setName, nu
 function acLeadsAd(campName,adName,setName){ return acLeadsCount(campName, setName!=null?setName:null, adName); }
 function _cplReal(spend,leadsReais){ return (leadsReais>0)?spend/leadsReais:null; }
 
+// nome curto (nomenclatura FT): tira o prefixo comum e a data; o nome completo fica no title
+function campCurta(n){ const m=String(n||'').match(/^FTF?-.+?-CAPTACAO-[A-Z]{2}-(.+?)(?:-\d{4}-\d{2}-\d{2})?$/); return m?m[1]:String(n||''); }
+let _tbSort={};
+function tbSortBy(el,k){ const s=_tbSort[el]; _tbSort[el]=(s&&s.k===k)?{k,d:-s.d}:{k,d:(k==='n'||k==='cpl'||k==='cpm'||k==='_cplReal')?1:-1}; buildTable('tCamps',getMT()?.camps,t('col_camp')); }
 function buildTable(elId,data,mainCol){
   if(!data?.length){document.getElementById(elId).innerHTML=`<div style="padding:12px;color:var(--muted);font-size:12px">${t('sem_dados')}</div>`;return;}
   const mt=getMT();
@@ -1915,7 +1930,10 @@ function buildTable(elId,data,mainCol){
     COLS.push({k:'_cplReal',l:t('crm_col_cplreal'),f:fR,real:true,cls2:cplCls,
                val:r=>_cplReal(r.spend||0, acLeadsCamp(r.n))});
   }
-  const head='<tr><th></th><th>'+mainCol+'</th>'+COLS.map(c=>'<th class="num">'+c.l+'</th>').join('')+'</tr>';
+  const so=_tbSort[elId], ar=k=>so&&so.k===k?(so.d<0?' ▼':' ▲'):'', oc=k=>` style="cursor:pointer" onclick="tbSortBy('${elId}','${k}')"`;
+  if(so){ const cs=COLS.find(c=>c.k===so.k), gv=r=>so.k==='n'?campCurta(r.n):(cs&&cs.val?cs.val(r):r[so.k]);
+    data=[...data].sort((a,b)=>{ const x=gv(a),y=gv(b); if(x==null||y==null) return (x==null)-(y==null); return (so.k==='n'?String(x).localeCompare(String(y)):x-y)*so.d; }); }
+  const head='<tr><th></th><th'+oc('n')+'>'+mainCol+ar('n')+'</th>'+COLS.map(c=>'<th class="num"'+oc(c.k)+'>'+c.l+ar(c.k)+'</th>').join('')+'</tr>';
 
   let rows='';
   data.forEach((r,i)=>{
@@ -1930,7 +1948,7 @@ function buildTable(elId,data,mainCol){
     }).join('');
     rows+=`<tr style="cursor:pointer" onclick="toggleCampRow('${cid}',this)">
       <td style="width:20px;text-align:center;color:var(--muted2);font-size:11px" id="arrow_${cid}">▶</td>
-      <td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;padding-right:8px" title="${r.n}">${statusDot(r.status)}<span style="margin-left:4px">${r.n}</span></td>
+      <td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;padding-right:8px" title="${r.n}">${statusDot(r.status)}<span style="margin-left:4px">${campCurta(r.n)}</span></td>
       ${tds}
     </tr>`;
     rows+=`<tr id="${cid}" style="display:none"><td colspan="${COLS.length+2}" style="padding:0">
@@ -2389,7 +2407,7 @@ function renderAds(ads){
     const rejTag=stU==='DISAPPROVED'?`<span class="ad-rej">${t('rejeitado')}</span>`:'';
     return `<div class="ad-card">${dot}${rejTag}<div class="ad-img">${img}</div>
       <div class="ad-info"><div class="ad-name">${ad.n}</div>
-        <div style="font-size:9px;color:var(--muted2);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ad.camp||''}">${ad.camp?'📁 '+ad.camp.split('-').slice(-2).join('-'):''}</div>
+        <div style="font-size:9px;color:var(--muted2);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ad.camp||''}">${ad.camp?'📁 '+(campCurta(ad.camp)!==ad.camp?campCurta(ad.camp):ad.camp.split('-').slice(-2).join('-')):''}</div>
         <div style="font-size:8px;color:var(--muted2);opacity:.75;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ad.adset||''}">${ad.adset?'↳ '+ad.adset:''}</div>
         <div class="ad-stats">
           <div><div class="as-l">${t('ad_ctr')}</div><div class="as-v">${fP(ad.ctr)}</div></div>
@@ -2667,7 +2685,11 @@ const PIZZA_COLS=['#3b82f6','#60a5fa','#1d4ed8','#93c5fd','#1e40af','#bfdbfe','#
 
 function renderPesquisa(){
   if(!_pes()) return;
-  const totalLeads=_pes().total_leads||0; const resp=_pes().total;
+  let totalLeads=_pes().total_leads||0, resp=_pes().total;
+  if(_pesL()){   // página própria do lançamento: respostas e leads seguem o filtro de data
+    resp=_pes().rows.filter(r=>!r._d||_acInPeriodo(r._d)).length;
+    if(_acLct()) totalLeads=_acLct().raw.filter(r=>_acInPeriodo(r.d)).length;
+  }
   const taxa=totalLeads>0?r2(resp/totalLeads*100):null;
   document.getElementById('pesKpis').innerHTML=`
     <div class="kpi" style="--kc:#3b82f6"><div class="kpi-lbl">${t('p_respostas')}</div><div class="kpi-val">${fN(resp)}</div><div class="kpi-sub">${t('p_na_pesq')}</div></div>
@@ -2965,6 +2987,12 @@ function setGran(g,btn){
   document.querySelectorAll('.gb').forEach(b=>b.classList.toggle('active', b.dataset.g===g));
   rerenderActive();
 }
+// Hoje = dia corrente em Madri (data do gerador), aplicado como intervalo de 1 dia
+function setHoje(btn){
+  setPeriod(0,btn);
+  dateI=getHoje(); dateI.setHours(0,0,0,0); dateF=getHoje(); dateF.setHours(23,59,59,999);
+  rerenderActive();
+}
 function setPeriod(days,btn){
   periodDays=days; dateI=null; dateF=null;
   document.getElementById('dtI').value=''; document.getElementById('dtF').value='';
@@ -3014,7 +3042,7 @@ function updSbLct(){
   if(!_sbBase){ _sbBase={}; ids.forEach(i=>{const e=document.getElementById(i); _sbBase[i]=e?e.style.display:'none';}); }
   const mo=_metaOnly();
   const lctCrm=!!_acLct();
-  ids.forEach(i=>{const e=document.getElementById(i); if(e) e.style.display=((i==='sbCrm'&&lctCrm)||(i==='sbPesquisa'&&_pesL()))?'':(mo?'none':_sbBase[i]);});
+  ids.forEach(i=>{const e=document.getElementById(i); if(e) e.style.display=((i==='sbCrm'&&lctCrm)||(i==='sbPesquisa'&&_pesL())||(i==='sbLp'&&_lpL()))?'':(mo?'none':_sbBase[i]);});
   const cp=document.getElementById('sbCripub');
   if(cp) cp.style.display=(CRIPUB&&CRIPUB.rows)?'':'none';   // todos os lançamentos (GR14 incluso)
   const sg=document.getElementById('segSection');   // segmentação só tem leads do Meta → oculta onde os leads são do CRM
@@ -3030,7 +3058,7 @@ function updSbLct(){
   if(!ds && cur0==='distrib'){ goPage('meta',document.getElementById('sbMeta')); return; }
   if(!ql && cur0==='quali'){ goPage('meta',document.getElementById('sbMeta')); return; }
   const cur=cur0;
-  if((mo && (cur==='lp' || (cur==='pesquisa' && !_pesL()))) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
+  if((mo && ((cur==='lp' && !_lpL()) || (cur==='pesquisa' && !_pesL()))) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
     goPage('meta', document.querySelector('.sb-item'));
   }
 }
@@ -3063,9 +3091,14 @@ function rerenderActive(){
 // ═══ COMPARAÇÃO LP (A × B, com quente/frio) ═══
 // Detecta LPs pelo nome da campanha do lançamento ativo (LP_A / LP_B), cruza Meta (getMT)
 // com leads reais do CRM (acRowsPeriodo) e monta funil + taxas + CPL real de cada LP.
-function _lpDaCampanha(nome){ const m=String(nome).match(/LP[_-]?([A-Za-z0-9]+)/i); return m?('LP '+m[1].toUpperCase()):null; }
+function _lpDaCampanha(nome){
+  const L=_lpL();
+  if(L){ const p=String(nome).match(/-(P\d+)(?=-|$)/i), x=p&&L[p[1].toUpperCase()]; return x?('LP '+x):null; }
+  const m=String(nome).match(/LP[_-]?([A-Za-z0-9]+)/i); return m?('LP '+m[1].toUpperCase()):null; }
 function _tempDaCampanha(nome){
   const n=String(nome);
+  if(/-HOT-/i.test(n)) return 'quente';
+  if(/-COLD-/i.test(n)) return 'frio';
   if(/-TT-/i.test(n)||/🟡|🔴|2FASE|3FASE/i.test(n)) return 'quente';
   if(/-TF-/i.test(n)||/🔵|1FASE/i.test(n)) return 'frio';
   return null;
@@ -3096,7 +3129,7 @@ function renderLp(){
   const ordem=Object.keys(LPS).sort();
   if(!ordem.length){ wrap.innerHTML='<div style="color:var(--muted);font-size:13px;padding:20px">Este lançamento não tem campanhas separadas por LP (LP_A / LP_B).</div>'; return; }
 
-  document.getElementById('lpSubtitle').textContent = (temAC?t('crm_col_real'):t('kpi_leads'))+' · '+(filtroAtivo||'').toString();
+  document.getElementById('lpSubtitle').textContent = (temAC?t('crm_col_real'):(_acLct()?t('f_leads')+' · CRM':t('kpi_leads')))+' · '+(filtroAtivo||'').toString();
 
   // helpers de funil
   const COR=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#B8860B';
@@ -3687,6 +3720,7 @@ function closeSb(){document.getElementById('sidebar').classList.remove('open');d
     const sfEl=document.getElementById('sbAtual');
     if(sfEl&&sfEl.textContent.includes('--')) sfEl.textContent='Atualizado '+d[d.length-1];
   }
+  _updLive();
   buildLctBar();
   if(PESQUISA===false||PESQUISA===null){
     const sbP=document.getElementById('sbPesquisa');

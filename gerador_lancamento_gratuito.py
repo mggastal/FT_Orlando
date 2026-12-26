@@ -38,7 +38,7 @@ COR_ACENTO       = "#B8860B"
 # Primeiro item = selecionado por padrão ao abrir o dashboard.
 LANCAMENTO_CODS  = [
     ("GR15",      "GR15",      True),        # só aparece quando a planilha tiver gasto de campanha GR15 (ver LCT_AUTO)
-    ("PERPETUO-GR", "PERPETUO-GR", True),   # 3º campo True = EM CURSO (marcação + default). Perpétuo: só Meta Ads
+    ("PERPETUO-GR", "PERPETUO-GR", False),   # 3º campo True = EM CURSO (marcação). Perpétuo saiu de "em curso" em 26/12/2026
     ("GR14",      "GR14",      False),
     ("DISTRIBUIÇÃO", "ENGAJAMENTO", False),   # campanhas de envolvimento (Perfil / Interações): página própria
     # Ocultos por ora — descomente para trazer de volta o botão do lançamento:
@@ -60,6 +60,7 @@ USAR_CRIPUB      = True              # aba "Criativos & Públicos" (soma por nom
 LCT_DISTRIB      = ["DISTRIBUIÇÃO"]   # lançamentos de distribuição/envolvimento: só a página "Distribuição"
 LCT_AUTO         = ["GR15"]           # botão oculto até existir gasto do lançamento no meta-ads
 LCT_META_ONLY    = ["PERPETUO-GR", "GR15"]   # lançamentos sem Pesquisa/LPs/aba CRM (layout enxuto)
+LCT_LP           = {"GR15": {"P1": "A", "P2": "B"}}   # comparativo de LPs: campo PÁGINA do nome da campanha → landing page
 # Leads do CRM no lugar dos leads do Meta: {label: aba}. A aba tem 1 linha por lead
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
 # lançamentos são ZERADOS e substituídos pela contagem do CRM casada por dia+campanha+conjunto+anúncio.
@@ -990,6 +991,8 @@ def apply_crm_leads(df):
             if not {"fecha","utm_source","utm_content","registro form"} <= set(crm.columns):
                 print(f"     ⚠ aba '{aba}' indisponível: {lb} segue com os leads do Meta"); continue
             crm = crm[~_eh_teste(crm["utm_source"], crm["registro form"])]
+            if "email" in crm.columns:   # e-mails internos de teste (ex.: orlando.cotado+algo@...)
+                crm = crm[~crm["email"].str.strip().str.lower().str.startswith("orlando.cotado+")]
         crm["date"] = pd.to_datetime(crm["fecha"].str.strip(), errors="coerce", dayfirst=True)
         sem_data = int(crm["date"].isna().sum())
         crm = crm.dropna(subset=["date"])
@@ -1216,6 +1219,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"LANCAMENTO_EM_CURSO", LANCAMENTO_EM_CURSO)
     html=replace_js_const(html,"MOSTRAR_VENDAS",  MOSTRAR_VENDAS)
     html=replace_js_const(html,"LCT_META_ONLY",   LCT_META_ONLY)
+    html=replace_js_const(html,"LCT_LP",          LCT_LP)
     html=replace_js_const(html,"LCT_DISTRIB",     LCT_DISTRIB)
     html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
     html=replace_js_const(html,"AC_DATA_LCT",     AC_DATA_LCT)
@@ -1223,6 +1227,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"PESQUISA_LCT",    PESQUISA_LCT)
     html=replace_js_const(html,"CRIPUB",          cripub if (USAR_CRIPUB and cripub) else False)
     html=replace_js_const(html,"MOSTRAR_TUDO",    MOSTRAR_TUDO)
+    html=replace_js_const(html,"HORA_GERACAO",     (datetime.now(_TZ_MADRID) if _TZ_MADRID is not None else datetime.now()).strftime("%d/%m %H:%M"))
     html=replace_js_const(html,"DATA_GERACAO",     hoje_madrid().strftime("%Y-%m-%d"))
 
     _cpl_bom   = globals().get("CPL_BOM",   globals().get("CPA_BOM",   5.0))

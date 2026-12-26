@@ -1,7 +1,7 @@
 name: Atualizar Dashboard Lançamento Gratuito
 on:
   schedule:
-    - cron: '0 * * * *'    # a cada hora, no minuto 0
+    - cron: '23 * * * *'   # a cada hora, fora do minuto 0 (horário mais congestionado do GitHub)
   workflow_dispatch:        # botão para rodar manualmente também
 
 jobs:
