@@ -3,6 +3,7 @@
   "cor": "#B8860B",
   "letra": "EI",
   "lancamentos": [
+    "GR15",
     "PERPETUO-GR",
     "GR14",
     "DISTRIBUIÇÃO"
@@ -11,8 +12,8 @@
   "moeda_simbolo": "€",
   "atualizado": "26/12/2026",
   "kpis": {
-    "spend": 798.42,
-    "leads": 176,
-    "cpl": 4.54
+    "spend": 124.89,
+    "leads": 8,
+    "cpl": 15.61
   }
 }
