@@ -60,6 +60,7 @@ USAR_CRIPUB      = True              # aba "Criativos & Públicos" (soma por nom
 LCT_DISTRIB      = ["DISTRIBUIÇÃO"]   # lançamentos de distribuição/envolvimento: só a página "Distribuição"
 LCT_AUTO         = ["GR15"]           # botão oculto até existir gasto do lançamento no meta-ads
 LCT_META_ONLY    = ["PERPETUO-GR", "GR15"]   # lançamentos sem Pesquisa/LPs/aba CRM (layout enxuto)
+LCT_INICIO       = {"GR15": "2026-12-26"}   # abertura da captação: registros e respostas de antes são teste e ficam fora
 LCT_LP           = {"GR15": {"P1": "A", "P2": "B"}}   # comparativo de LPs: campo PÁGINA do nome da campanha → landing page
 # Leads do CRM no lugar dos leads do Meta: {label: aba}. A aba tem 1 linha por lead
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
@@ -931,6 +932,7 @@ def load_quali():
         q = q.rename(columns={v: k for k, v in C.items()})[list(C)].apply(lambda s: s.str.strip())
         q["teste"] = _eh_teste(q["us"], q["pg"])
         q["dia"] = pd.to_datetime(q["d"].str[:10], errors="coerce", dayfirst=True)
+        if lb in LCT_INICIO: q["teste"] = q["teste"] | (q["dia"] < pd.Timestamp(LCT_INICIO[lb]))
         q["cor"] = q["c"].str.upper().str[:1].map({"V":"V","Á":"A","A":"A","R":"R"})
         q["pago"] = (q["us"].str.lower()=="meta-ads") & q["cp"].str.lower().str.contains(termo, regex=False)
         v = q[~q["teste"] & q["cor"].notna() & q["dia"].notna()]
@@ -957,6 +959,9 @@ def _pesquisa_lct(lb, q):
     for e, d in zip(p[ce], p[cd]):
         e, d = ch(e, d); info.append(exato.get((e, d.floor("min")) if pd.notna(d) else None, por_email.get(e)))
     manter = [i for i, r in enumerate(info) if not (r is not None and r["teste"]) and p[cd].iloc[i].strip()]
+    if lb in LCT_INICIO:
+        _dp = pd.to_datetime(p[cd].str[:10], errors="coerce", dayfirst=True)
+        manter = [i for i in manter if not (_dp.iloc[i] < pd.Timestamp(LCT_INICIO[lb]))]
     info = [info[i] for i in manter]; p = p.iloc[manter].reset_index(drop=True)
     # fora: e-mail, telefone, respostas abertas e consentimento
     fora = [c for c in p.columns if c==ce or str(c).lower().startswith(("exprésate","protección de datos")) or "whatsapp" in str(c).lower()]
@@ -996,6 +1001,7 @@ def apply_crm_leads(df):
         crm["date"] = pd.to_datetime(crm["fecha"].str.strip(), errors="coerce", dayfirst=True)
         sem_data = int(crm["date"].isna().sum())
         crm = crm.dropna(subset=["date"])
+        if lb in LCT_INICIO: crm = crm[crm["date"] >= pd.Timestamp(LCT_INICIO[lb])]
         for c in ["utm_source","utm_medium","utm_campaign","utm_term","utm_content"]:
             if c not in crm.columns: crm[c] = ""
             crm[c] = crm[c].str.strip()
