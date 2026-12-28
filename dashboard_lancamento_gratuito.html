@@ -353,6 +353,7 @@ details.desk-only{display:block!important;}
 .ql-t tfoot td,#qlPg tfoot td{font-weight:700;background:var(--surface2);}
 .ql-t tfoot tr.ql-sep td{background:transparent;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding-top:14px;text-align:left;}
 .ql-t tfoot tr.ql-out td{background:transparent;font-weight:500;}.ql-t tfoot tr.ql-out td:first-child{font-weight:600;}
+.lpcmp-kpi .k-s{font-size:10px;color:var(--muted);margin-top:4px;}.lpcmp-q .ql-V,.lpcmp-q .ql-A,.lpcmp-q .ql-R{min-width:20px;padding:1px 5px;font-size:10px;}
 .ql-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 .ql-V,.ql-A,.ql-R{display:inline-block;min-width:26px;padding:2px 7px;border-radius:7px;text-align:center;font-weight:700;color:#fff;}
 .ql-V{background:#15803d;}.ql-A{background:#facc15;color:#422006;}.ql-R{background:#b91c1c;}.ql-0{opacity:.28;}
@@ -1307,8 +1308,8 @@ const TRANSLATIONS = {
   }
 };
 
-Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
-Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
+Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "lp_q_resp": "Respostas na pesquisa", "lp_q_de": "{p} dos leads", "lp_q_custo": "invest. ÷ verdes", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
+Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "lp_q_resp": "Respuestas en la encuesta", "lp_q_de": "{p} de los leads", "lp_q_custo": "inversión ÷ verdes", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
   ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
   ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_cv25:'Custo / view 25%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
@@ -3153,6 +3154,11 @@ function renderLp(){
     A.temps[tp].spend+=c.spend||0; A.temps[tp].ld+=ldReal;
   });
 
+  // qualidade (pesquisa): só respostas de leads dos anúncios, pela página em que se registraram
+  const Q=_ql();
+  if(Q&&Q.ok_cor) Object.values(LPS).forEach(A=>{ A.q={V:0,A:0,R:0};
+    Q.rows.forEach(r=>{ if(r.p&&_acInPeriodo(r.d)&&'LP '+r.pg===A.nome) A.q[r.c]++; }); });
+
   const ordem=Object.keys(LPS).sort();
   if(!ordem.length){ wrap.innerHTML='<div style="color:var(--muted);font-size:13px;padding:20px">Este lançamento não tem campanhas separadas por LP (LP_A / LP_B).</div>'; return; }
 
@@ -3161,6 +3167,15 @@ function renderLp(){
   // helpers de funil
   const COR=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#B8860B';
   function hexA(h,a){h=h.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return `rgba(${r},${g},${b},${a})`;}
+  function qual(A){
+    if(!A.q) return '';
+    const n=A.q.V+A.q.A+A.q.R, box=(l,v,s)=>`<div class="lpcmp-kpi"><div class="k-l">${l}</div><div class="k-v">${v}</div><div class="k-s">${s}</div></div>`;
+    return `<div class="lpcmp-kpis lpcmp-q">
+      ${box(t('lp_q_resp'),fN(n),cpTf('lp_q_de',{p:A.ld>0?(n/A.ld*100).toFixed(0)+'%':'—'}))}
+      ${box(t('ql_pv'),n?(A.q.V/n*100).toFixed(0)+'%':'—',['V','A','R'].map(c=>`<span title="${t('ql_'+c)}">${qlPill(c,A.q[c])}</span>`).join(' '))}
+      ${box(t('ql_cV'),A.q.V?fR(A.spend/A.q.V):'—',t('lp_q_custo'))}
+    </div>`;
+  }
   function card(A){
     const cpl = A.ld>0 ? A.spend/A.ld : null;
     const ctr = A.imp>0 ? A.lc/A.imp*100 : null;
@@ -3206,6 +3221,7 @@ function renderLp(){
         <div class="lpcmp-kpi"><div class="k-l">${temAC?t('crm_col_real'):t('f_leads')}</div><div class="k-v" style="color:var(--accent,#B8860B)">${fN(A.ld)}</div></div>
         <div class="lpcmp-kpi"><div class="k-l">Tx. Conv.</div><div class="k-v">${fP(A.pv>0?A.ld/A.pv*100:null)}</div></div>
       </div>
+      ${qual(A)}
       ${funil}
       <div class="lpcmp-sub">
         <h4>${currentLang==='ES'?'Público caliente × frío':'Público quente × frio'}</h4>
