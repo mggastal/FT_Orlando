@@ -894,6 +894,8 @@ def load_active_campaign():
 SEM_ATRIB = "Sem atribuição (UTM não preenchida)"
 AC_DATA_LCT = {}   # {label: {"raw":[...]}} → aba ActiveCampaign por lançamento (todos os leads, pago + orgânico)
 
+LEADS_META = {}    # {label: [[dia, campanha, conjunto, anúncio, leads]]} → leads que o gerenciador marca (visão Gerenciador)
+
 QUALI_REG = {}     # {label: [{d, pg, p}]} → registros por página de captura (A/B)
 
 def _eh_teste(fonte, form):
@@ -1034,6 +1036,8 @@ def apply_crm_leads(df):
         cnt = crm.groupby(["date","utm_campaign","utm_term","utm_content"]).size().rename("crm").reset_index()
         cnt.columns = ["date","campaign","adset","ad","crm"]
         m = df["campaign"].astype(str).str.lower().str.contains(termo, regex=False)
+        LEADS_META[lb] = [[r["date"].strftime("%d/%m/%y"), str(r["campaign"]), str(r["adset"]), str(r["ad"]), int(r["leads_native"])]
+                          for _, r in df[m & (df["leads_native"] > 0)].iterrows()]
         df.loc[m, "leads"] = 0
         sub = df[m][["date","campaign","adset","ad"]].reset_index()
         j = sub.merge(cnt, on=["date","campaign","adset","ad"], how="inner")
@@ -1237,6 +1241,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"LCT_DISTRIB",     LCT_DISTRIB)
     html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
     html=replace_js_const(html,"AC_DATA_LCT",     AC_DATA_LCT)
+    html=replace_js_const(html,"LEADS_META",      LEADS_META)
     html=replace_js_const(html,"QUALI",           quali or False)
     html=replace_js_const(html,"PESQUISA_LCT",    PESQUISA_LCT)
     html=replace_js_const(html,"CRIPUB",          cripub if (USAR_CRIPUB and cripub) else False)

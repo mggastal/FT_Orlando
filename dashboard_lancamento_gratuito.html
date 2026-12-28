@@ -354,6 +354,9 @@ details.desk-only{display:block!important;}
 .ql-t tfoot tr.ql-sep td{background:transparent;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding-top:14px;text-align:left;}
 .ql-t tfoot tr.ql-out td{background:transparent;font-weight:500;}.ql-t tfoot tr.ql-out td:first-child{font-weight:600;}
 .lpcmp-kpi .k-s{font-size:10px;color:var(--muted);margin-top:4px;}.lpcmp-q .ql-V,.lpcmp-q .ql-A,.lpcmp-q .ql-R{min-width:20px;padding:1px 5px;font-size:10px;}
+.cv-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+#tCamps .cv-c{background:rgba(184,134,11,.09);}#tCamps .cv-g{background:rgba(37,99,235,.07);}
+#tCamps .cv-grp th{text-align:center;font-size:10px;padding:5px 8px;border-bottom:none;}#tCamps .cv-grp .cv-c{color:#b45309;}#tCamps .cv-grp .cv-g{color:#2563eb;}
 .ql-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 .ql-V,.ql-A,.ql-R{display:inline-block;min-width:26px;padding:2px 7px;border-radius:7px;text-align:center;font-weight:700;color:#fff;}
 .ql-V{background:#15803d;}.ql-A{background:#facc15;color:#422006;}.ql-R{background:#b91c1c;}.ql-0{opacity:.28;}
@@ -608,7 +611,7 @@ details.desk-only{display:block!important;}
         <div class="cw" style="height:210px"><canvas id="chMetaMain"></canvas></div>
       </div>
       <div class="section">
-        <div class="sec-hd" data-i18n="campanhas">Campanhas</div>
+        <div class="cv-hd"><div><div class="sec-hd" style="margin:0" data-i18n="campanhas">Campanhas</div><div class="cc-s" id="campVisNota" style="margin:2px 0 0"></div></div><div class="cp-toggle" id="campToggle"></div></div>
         <div class="tc" id="tCamps"></div>
       </div>
       <div class="section" id="segSection" style="margin-top:16px">
@@ -779,6 +782,7 @@ const VENDAS_DATA = null;
 
 // ═══ CONFIG (injetados pelo gerador) ═══
 const AC_DATA = null;
+const LEADS_META = {};   // {lançamento: [[dia, campanha, conjunto, anúncio, leads]]} → leads marcados pelo gerenciador
 const AC_DATA_LCT = {};   // {lançamento: {raw:[...]}} → aba ActiveCampaign de lançamentos com leads do CRM próprios
 function _acLct(){ return (typeof AC_DATA_LCT!=='undefined' && AC_DATA_LCT && AC_DATA_LCT[filtroAtivo]) || null; }
 const CRIPUB = null;
@@ -1308,8 +1312,8 @@ const TRANSLATIONS = {
   }
 };
 
-Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "temp_conv": "Conv.", "lp_q_resp": "Respostas na pesquisa", "lp_q_de": "{p} dos leads", "lp_q_custo": "invest. ÷ verdes", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
-Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "temp_conv": "Conv.", "lp_q_resp": "Respuestas en la encuesta", "lp_q_de": "{p} de los leads", "lp_q_custo": "inversión ÷ verdes", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
+Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "cv_ger": "Gerenciador", "cv_ger_ab": "Ger.", "cv_cmp": "Comparar", "cv_dif": "Diferença", "cv_nota_crm": "Leads que entraram no Active, pela UTM", "cv_nota_ger": "Leads que o Meta atribui no gerenciador", "cv_nota_cmp": "Diferença = leads do CRM menos leads do gerenciador", "temp_conv": "Conv.", "lp_q_resp": "Respostas na pesquisa", "lp_q_de": "{p} dos leads", "lp_q_custo": "invest. ÷ verdes", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
+Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "cv_ger": "Administrador", "cv_ger_ab": "Adm.", "cv_cmp": "Comparar", "cv_dif": "Diferencia", "cv_nota_crm": "Leads que entraron en Active, por UTM", "cv_nota_ger": "Leads que Meta atribuye en el administrador", "cv_nota_cmp": "Diferencia = leads del CRM menos leads del administrador", "temp_conv": "Conv.", "lp_q_resp": "Respuestas en la encuesta", "lp_q_de": "{p} de los leads", "lp_q_custo": "inversión ÷ verdes", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
   ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
   ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_cv25:'Custo / view 25%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
@@ -1937,51 +1941,74 @@ function _cplReal(spend,leadsReais){ return (leadsReais>0)?spend/leadsReais:null
 
 // nome curto (nomenclatura FT): tira o prefixo comum e a data; o nome completo fica no title
 function campCurta(n){ const m=String(n||'').match(/^FTF?-.+?-CAPTACAO-[A-Z]{2}-(.+?)(?:-\d{4}-\d{2}-\d{2})?$/); return m?m[1]:String(n||''); }
-let _tbSort={};
-function tbSortBy(el,k){ const s=_tbSort[el]; _tbSort[el]=(s&&s.k===k)?{k,d:-s.d}:{k,d:(k==='n'||k==='cpl'||k==='cpm'||k==='_cplReal')?1:-1}; buildTable('tCamps',getMT()?.camps,t('col_camp')); }
+// ── Visões da lista de campanhas: CRM (padrão) · Gerenciador · Comparar ──
+let campView='crm', _tbSort={};
+function _temVisoes(){ return _acOn() || !!(LEADS_META&&LEADS_META[filtroAtivo]); }
+function setCampView(v){ campView=v; _tbSort={}; buildTable('tCamps',getMT()?.camps,t('col_camp')); }
+// leads que o Meta marca, no período ativo (só lançamentos em que os leads da página são do CRM)
+let _lmC={};
+function _ldMetaIdx(){
+  const src=LEADS_META&&LEADS_META[filtroAtivo]; if(!src) return null;
+  const k=[filtroAtivo,periodDays,+dateI,+dateF].join('|'); if(_lmC.k===k) return _lmC.m;
+  const m={}, add=(x,n)=>m[x]=(m[x]||0)+n;
+  src.forEach(r=>{ if(!_acInPeriodo(r[0])) return; add(r[1],r[4]); add(r[1]+'|||'+r[2],r[4]); add(r[1]+'|||'+r[2]+'|||'+r[3],r[4]); });
+  _lmC={k,m}; return m;
+}
+// acrescenta crm/ger = {ld,tx,cpl} e deixa ld/tx_cv/cpl conforme a visão escolhida
+function campVis(r,camp,set,ad){
+  if(!_temVisoes()) return r;
+  const ix=_ldMetaIdx(), key=[camp,set,ad].filter(x=>x!=null).join('|||');
+  const crm=_acOn()?(ad!=null?acLeadsAd(camp,ad,set):set!=null?acLeadsSet(camp,set):acLeadsCamp(camp)):(r.ld||0);
+  const ger=ix?(ix[key]||0):(r.ld||0);
+  const o=_visN({...r},crm,ger); return o;
+}
+function _visN(o,crm,ger){
+  const m=ld=>({ld,tx:o.pv>0?r2(ld/o.pv*100):null,cpl:ld>0?r2(o.spend/ld):null}), c=m(crm), g=m(ger), v=campView==='ger'?g:c;
+  return Object.assign(o,{ld:v.ld,tx_cv:v.tx,cpl:v.cpl,ld_c:c.ld,ld_g:g.ld,tx_c:c.tx,tx_g:g.tx,cpl_c:c.cpl,cpl_g:g.cpl,dif:c.ld-g.ld});
+}
+function campCols(){
+  const F=(b,m)=>v=>funnelCls(v,b,m).cls;
+  const inv={k:'spend',l:t('col_invest'),f:fR}, lc={k:'lc',l:t('col_cliques'),cls:'cn'}, pv={k:'pv',l:'PV',cls:'cn'},
+    ctr={k:'ctr',l:'CTR',f:fP,cls2:F(CTR_BOM,CTR_MEDIO)}, cr={k:'cr',l:'C.Rate',f:fP,cls2:F(CR_BOM,CR_MEDIO)}, tx=F(TX_CONV_BOM,TX_CONV_MEDIO);
+  if(campView==='cmp'&&_temVisoes()) return [inv,lc,pv,ctr,cr,
+    {k:'ld_c',l:t('col_leads'),f:fN,g:'c',b:1},{k:'tx_c',l:'Tx.Conv',f:fP,cls2:tx,g:'c'},{k:'cpl_c',l:t('col_cpl'),f:fR,cls2:cplCls,g:'c'},
+    {k:'ld_g',l:t('col_leads'),f:fN,g:'g',b:1},{k:'tx_g',l:'Tx.Conv',f:fP,cls2:tx,g:'g'},{k:'cpl_g',l:t('col_cpl'),f:fR,cls2:cplCls,g:'g'},
+    {k:'dif',l:t('cv_dif'),f:v=>(v>0?'+':'')+fN(v),b:1}];
+  return [inv,{k:'imp',l:t('col_impr'),cls:'cn'},lc,pv,{k:'ld',l:t('col_leads'),f:fN,b:1},ctr,cr,
+    {k:'tx_cv',l:'Tx.Conv',f:fP,cls2:tx},{k:'cpl',l:t('col_cpl'),f:fR,cls2:cplCls},{k:'cpm',l:t('col_cpm'),f:fR}];
+}
+function campCells(COLS,r,pad){
+  return COLS.map(c=>{ const v=r[c.k];
+    return `<td class="num ${c.cls||''} ${c.cls2?c.cls2(v):''}${c.g?' cv-'+c.g:''}" style="${pad||''}${c.cls==='cn'?'color:var(--muted2);':''}${c.b?'font-weight:700;':''}">${c.f?c.f(v):fN(v)}</td>`; }).join('');
+}
+function campGrupo(COLS,nPre){   // faixa "CRM | Gerenciador" acima das colunas, só no Comparar
+  if(!COLS.some(c=>c.g)) return '';
+  const nc=COLS.findIndex(c=>c.g);
+  return `<tr class="cv-grp"><th colspan="${nPre+nc}"></th><th colspan="3" class="cv-c">CRM (Active)</th><th colspan="3" class="cv-g">${t('cv_ger')}</th><th></th></tr>`;
+}
+function campToggle(){
+  const el=document.getElementById('campToggle'); if(!el) return;
+  el.style.display=_temVisoes()?'':'none';
+  el.innerHTML=[['crm','CRM'],['ger',t('cv_ger')],['cmp',t('cv_cmp')]].map(([k,l])=>`<button class="${campView===k?'on':''}" onclick="setCampView('${k}')">${l}</button>`).join('');
+  const n=document.getElementById('campVisNota'); n.style.display=_temVisoes()?'':'none'; n.textContent=t('cv_nota_'+campView);
+}
+
+function tbSortBy(el,k){ const s=_tbSort[el]; _tbSort[el]=(s&&s.k===k)?{k,d:-s.d}:{k,d:(k==='n'||/^cp[lm]/.test(k))?1:-1}; buildTable('tCamps',getMT()?.camps,t('col_camp')); }
 function buildTable(elId,data,mainCol){
+  campToggle();
   if(!data?.length){document.getElementById(elId).innerHTML=`<div style="padding:12px;color:var(--muted);font-size:12px">${t('sem_dados')}</div>`;return;}
-  const mt=getMT();
-
-  const temAC=_acOn();
-  const COLS=[
-    {k:'spend',l:t('col_invest'),f:fR},
-    {k:'imp',l:t('col_impr'),cls:'cn'},{k:'lc',l:t('col_cliques'),cls:'cn'},
-    {k:'pv',l:'PV',cls:'cn'},
-    {k:'ld',l:t('col_leads'),f:fN},
-    {k:'ctr',l:'CTR',f:fP,cls2:v=>funnelCls(v,CTR_BOM,CTR_MEDIO).cls},
-    {k:'cr',l:'C.Rate',f:fP,cls2:v=>funnelCls(v,CR_BOM,CR_MEDIO).cls},
-    {k:'tx_cv',l:'Tx.Conv',f:fP,cls2:v=>funnelCls(v,TX_CONV_BOM,TX_CONV_MEDIO).cls},
-    {k:'cpl',l:t('col_cpl'),f:fR,cls2:cplCls},
-    {k:'cpm',l:t('col_cpm'),f:fR},
-  ];
-  // colunas de cruzamento com o CRM (leads reais + CPL real) — só se houver AC_DATA
-  if(temAC){
-    COLS.push({k:'_ldReal',l:t('crm_col_real'),f:fN,real:true,
-               val:r=>acLeadsCamp(r.n)});
-    COLS.push({k:'_cplReal',l:t('crm_col_cplreal'),f:fR,real:true,cls2:cplCls,
-               val:r=>_cplReal(r.spend||0, acLeadsCamp(r.n))});
-  }
+  const COLS=campCols();
+  data=data.map(r=>campVis(r,r.n)).sort((a,b)=>(b.ld||0)-(a.ld||0)||(b.spend||0)-(a.spend||0));
   const so=_tbSort[elId], ar=k=>so&&so.k===k?(so.d<0?' ▼':' ▲'):'', oc=k=>` style="cursor:pointer" onclick="tbSortBy('${elId}','${k}')"`;
-  if(so){ const cs=COLS.find(c=>c.k===so.k), gv=r=>so.k==='n'?campCurta(r.n):(cs&&cs.val?cs.val(r):r[so.k]);
-    data=[...data].sort((a,b)=>{ const x=gv(a),y=gv(b); if(x==null||y==null) return (x==null)-(y==null); return (so.k==='n'?String(x).localeCompare(String(y)):x-y)*so.d; }); }
-  const head='<tr><th></th><th'+oc('n')+'>'+mainCol+ar('n')+'</th>'+COLS.map(c=>'<th class="num"'+oc(c.k)+'>'+c.l+ar(c.k)+'</th>').join('')+'</tr>';
-
+  if(so) data.sort((a,b)=>{ const x=so.k==='n'?campCurta(a.n):a[so.k], y=so.k==='n'?campCurta(b.n):b[so.k]; if(x==null||y==null) return (x==null)-(y==null); return (so.k==='n'?String(x).localeCompare(String(y)):x-y)*so.d; });
+  const head=campGrupo(COLS,2)+'<tr><th></th><th'+oc('n')+'>'+mainCol+ar('n')+'</th>'+COLS.map(c=>'<th class="num'+(c.g?' cv-'+c.g:'')+'"'+oc(c.k)+'>'+c.l+ar(c.k)+'</th>').join('')+'</tr>';
   let rows='';
   data.forEach((r,i)=>{
     const cid='camp_'+elId+'_'+i;
-    const tds=COLS.map(c=>{
-      const v=c.val?c.val(r):r[c.k];
-      const cls2=c.cls2?c.cls2(v):'';
-      const cls=c.cls||'';
-      const fmt=c.f?c.f(v):fN(v);
-      const st=c.real?'color:var(--accent,#B8860B);font-weight:700;background:rgba(184,134,11,.05)':(cls==='cn'?'color:var(--muted2)':'');
-      return `<td class="num ${cls} ${cls2}" style="${st}">${fmt}</td>`;
-    }).join('');
     rows+=`<tr style="cursor:pointer" onclick="toggleCampRow('${cid}',this)">
       <td style="width:20px;text-align:center;color:var(--muted2);font-size:11px" id="arrow_${cid}">▶</td>
       <td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;padding-right:8px" title="${r.n}">${statusDot(r.status)}<span style="margin-left:4px">${campCurta(r.n)}</span></td>
-      ${tds}
+      ${campCells(COLS,r)}
     </tr>`;
     rows+=`<tr id="${cid}" style="display:none"><td colspan="${COLS.length+2}" style="padding:0">
       <div style="background:var(--surface2);border-top:1px solid var(--border);padding-top:8px;padding-bottom:8px">
@@ -1990,50 +2017,20 @@ function buildTable(elId,data,mainCol){
       </div>
     </td></tr>`;
   });
-
-  // colgroup compartilhado pra travar alinhamento entre tabela de campanhas e sub-tabela de conjuntos
-  // larguras: seta=3%, nome=27%, e 10 métricas dividindo os 70% restantes (7% cada)
+  // total: soma os volumes e recalcula as taxas
+  const S=k=>data.reduce((s,r)=>s+(r[k]||0),0);
+  let tot={spend:S('spend'),imp:S('imp'),lc:S('lc'),pv:S('pv'),ld:S('ld')};
+  tot.ctr=tot.imp>0?r2(tot.lc/tot.imp*100):null; tot.cr=tot.lc>0?r2(tot.pv/tot.lc*100):null; tot.cpm=tot.imp>0?r2(tot.spend/tot.imp*1000):null;
+  tot.tx_cv=tot.pv>0?r2(tot.ld/tot.pv*100):null; tot.cpl=tot.ld>0?r2(tot.spend/tot.ld):null;
+  if(_temVisoes()) tot=_visN(tot,S('ld_c'),S('ld_g'));
   const _mw=Math.floor(72/COLS.length);
-  const COLGROUP=`<colgroup>
-    <col style="width:4%">
-    <col style="width:24%">
-    ${COLS.map(()=>'<col style="width:'+_mw+'%">').join('')}
-  </colgroup>`;
-  document.getElementById(elId).innerHTML=`<table style="min-width:920px;table-layout:fixed;width:100%">
-    ${COLGROUP}
+  document.getElementById(elId).innerHTML=`<table style="min-width:${COLS.length>10?1040:920}px;table-layout:fixed;width:100%">
+    <colgroup><col style="width:4%"><col style="width:24%">${COLS.map(()=>'<col style="width:'+_mw+'%">').join('')}</colgroup>
     <thead>${head}</thead><tbody>${rows}</tbody>
-    <tfoot>
-      <tr style="background:var(--surface2);font-weight:700;border-top:2px solid var(--border)">
-        <td></td>
-        <td style="font-size:10px;padding:6px 10px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px">${t('col_total')}</td>
-        ${(()=>{
-          const tot={spend:0,imp:0,lc:0,pv:0,ld:0};
-          data.forEach(r=>{tot.spend+=r.spend||0;tot.imp+=r.imp||0;tot.lc+=r.lc||0;tot.pv+=r.pv||0;tot.ld+=r.ld||0;});
-          const ctr=tot.imp>0?r2(tot.lc/tot.imp*100):null;
-          const cr=tot.lc>0?r2(tot.pv/tot.lc*100):null;
-          const txcv=tot.pv>0?r2(tot.ld/tot.pv*100):null;
-          const cpl=tot.ld>0?r2(tot.spend/tot.ld):null;
-          const cpm=tot.imp>0?r2(tot.spend/tot.imp*1000):null;
-          let cells='<td class="num" style="padding:8px 8px">'+fR(tot.spend)+'</td>'+
-            '<td class="num" style="padding:8px 8px;color:var(--muted2)">'+fN(tot.imp)+'</td>'+
-            '<td class="num" style="padding:8px 8px;color:var(--muted2)">'+fN(tot.lc)+'</td>'+
-            '<td class="num" style="padding:8px 8px;color:var(--muted2)">'+fN(tot.pv)+'</td>'+
-            '<td class="num" style="padding:8px 8px;font-weight:700">'+fN(tot.ld)+'</td>'+
-            '<td class="num '+funnelCls(ctr,CTR_BOM,CTR_MEDIO).cls+'" style="padding:8px 8px">'+fP(ctr)+'</td>'+
-            '<td class="num '+funnelCls(cr,CR_BOM,CR_MEDIO).cls+'" style="padding:8px 8px">'+fP(cr)+'</td>'+
-            '<td class="num '+funnelCls(txcv,TX_CONV_BOM,TX_CONV_MEDIO).cls+'" style="padding:8px 8px">'+fP(txcv)+'</td>'+
-            '<td class="num '+cplCls(cpl)+'" style="padding:8px 8px">'+fR(cpl)+'</td>'+
-            '<td class="num" style="padding:8px 8px">'+fR(cpm)+'</td>';
-          if(temAC){
-            const totReal=data.reduce((s,r)=>s+acLeadsCamp(r.n),0);
-            const cplReal=totReal>0?tot.spend/totReal:null;
-            cells+='<td class="num" style="padding:8px 8px;color:var(--accent,#B8860B);font-weight:700;background:rgba(184,134,11,.05)">'+fN(totReal)+'</td>'+
-              '<td class="num '+cplCls(cplReal)+'" style="padding:8px 8px;background:rgba(184,134,11,.05)">'+fR(cplReal)+'</td>';
-          }
-          return cells;
-        })()}
-      </tr>
-    </tfoot>
+    <tfoot><tr style="background:var(--surface2);font-weight:700;border-top:2px solid var(--border)">
+      <td></td><td style="font-size:10px;padding:6px 10px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px">${t('col_total')}</td>
+      ${campCells(COLS,tot,'padding:8px 8px;')}
+    </tr></tfoot>
   </table>`;
 }
 
@@ -2043,53 +2040,26 @@ function toggleCampRow(id,rowEl){
   const open=sub.style.display==='none';
   sub.style.display=open?'table-row':'none';
   if(arrow) arrow.textContent=open?'▼':'▶';
-  if(open){
-    const temAC=_temAC();
-    const campName=rowEl.querySelector('td:nth-child(2)').title;
-    const mt=getMT();
-    if(!mt?.adsets) return;
-    const adsets=mt.adsets.filter(a=>a.camp===campName);
-    const tbl=document.getElementById('sub_'+id);
-    if(!tbl) return;
-    if(!adsets.length){tbl.innerHTML=`<tbody><tr><td style="padding:8px;color:var(--muted);font-size:11px">${t('st_sem_conj')}</td></tr></tbody>`;return;}
-    tbl.style.tableLayout='fixed';
-    const _nc=temAC?11:9;
-    tbl.innerHTML='<colgroup>'+
-      '<col style="width:26%">'+
-      Array(_nc).fill('<col style="width:'+Math.floor(74/_nc)+'%">').join('')+
-      '</colgroup>'+
-      '<thead><tr>'+
-      `<th style="font-size:9px;padding:4px 8px;text-align:left;color:var(--muted2)">${t('st_conjuntos')}</th>`+
-      `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_invest')}</th>`+
-      `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_impr')}</th>`+
-      `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_cliques')}</th>`+
-      '<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">PV</th>'+
-      '<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">CTR</th>'+
-      '<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">C.Rate</th>'+
-      `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">Tx.Conv</th>`+
-      `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_leads')}</th>`+
-      `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_cpl')}</th>`+
-      (temAC?`<th class="num" style="font-size:9px;padding:4px 8px;color:var(--accent,#B8860B)">${t('crm_col_real')}</th><th class="num" style="font-size:9px;padding:4px 8px;color:var(--accent,#B8860B)">${t('crm_col_cplreal')}</th>`:'')+
-      '</tr></thead><tbody>'+
-      adsets.map(a=>`<tr onclick="toggleAdsetRow('${id}','${a.n.replace(/'/g,"\'")}','${campName.replace(/'/g,"\'")}',this)" style="cursor:pointer">
-        <td style="font-size:10px;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${a.n}">▶ ${statusDot(a.status)}${a.n}</td>
-        <td class="num" style="font-size:10px;padding:5px 8px">${fR(a.spend)}</td>
-        <td class="num cn" style="font-size:10px;padding:5px 8px;color:var(--muted2)">${fN(a.imp)}</td>
-        <td class="num cn" style="font-size:10px;padding:5px 8px;color:var(--muted2)">${fN(a.lc)}</td>
-        <td class="num cn" style="font-size:10px;padding:5px 8px;color:var(--muted2)">${fN(a.pv)}</td>
-        <td class="num ${funnelCls(a.ctr,CTR_BOM,CTR_MEDIO).cls}" style="font-size:10px;padding:5px 8px">${fP(a.ctr)}</td>
-        <td class="num ${funnelCls(a.cr,CR_BOM,CR_MEDIO).cls}" style="font-size:10px;padding:5px 8px">${fP(a.cr)}</td>
-        <td class="num ${funnelCls(a.tx_cv,TX_CONV_BOM,TX_CONV_MEDIO).cls}" style="font-size:10px;padding:5px 8px">${fP(a.tx_cv)}</td>
-        <td class="num" style="font-size:10px;padding:5px 8px;font-weight:700">${fN(a.ld)}</td>
-        <td class="num ${cplCls(a.cpl)}" style="font-size:10px;padding:5px 8px">${fR(a.cpl)}</td>
-        ${temAC?(()=>{const lr=acLeadsSet(campName,a.n);const cr=_cplReal(a.spend||0,lr);return `<td class="num" style="font-size:10px;padding:5px 8px;color:var(--accent,#B8860B);font-weight:700;background:rgba(184,134,11,.05)">${fN(lr)}</td><td class="num ${cplCls(cr)}" style="font-size:10px;padding:5px 8px;background:rgba(184,134,11,.05)">${fR(cr)}</td>`;})():''}
-      </tr>
-      <tr id="ads_${id}_${a.n.replace(/[^a-zA-Z0-9]/g,'_')}" style="display:none">
-        <td colspan="${temAC?14:12}" style="padding:0 0 0 20px;background:var(--bg)">
-          <div id="ads_inner_${id}_${a.n.replace(/[^a-zA-Z0-9]/g,'_')}"></div>
-        </td>
-      </tr>`).join('')+'</tbody>';
-  }
+  if(!open) return;
+  const campName=rowEl.querySelector('td:nth-child(2)').title;
+  const mt=getMT();
+  if(!mt?.adsets) return;
+  const COLS=campCols().filter(c=>c.k!=='cpm');
+  const adsets=mt.adsets.filter(a=>a.camp===campName).map(a=>campVis(a,campName,a.n)).sort((a,b)=>(b.ld||0)-(a.ld||0)||(b.spend||0)-(a.spend||0));
+  const tbl=document.getElementById('sub_'+id);
+  if(!tbl) return;
+  if(!adsets.length){tbl.innerHTML=`<tbody><tr><td style="padding:8px;color:var(--muted);font-size:11px">${t('st_sem_conj')}</td></tr></tbody>`;return;}
+  tbl.style.tableLayout='fixed';
+  const th='font-size:9px;padding:4px 8px;color:var(--muted2)', key=n=>id+'_'+n.replace(/[^a-zA-Z0-9]/g,'_'), q=x=>x.replace(/'/g,"\\'");
+  tbl.innerHTML='<colgroup><col style="width:28%">'+COLS.map(()=>'<col style="width:'+Math.floor(72/COLS.length)+'%">').join('')+'</colgroup>'+
+    `<thead>${campGrupo(COLS,1)}<tr><th style="${th};text-align:left">${t('st_conjuntos')}</th>${COLS.map(c=>`<th class="num${c.g?' cv-'+c.g:''}" style="${th}">${c.l}</th>`).join('')}</tr></thead><tbody>`+
+    adsets.map(a=>`<tr onclick="toggleAdsetRow('${id}','${q(a.n)}','${q(campName)}',this)" style="cursor:pointer">
+      <td style="font-size:10px;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${a.n}">▶ ${statusDot(a.status)}${a.n}</td>
+      ${campCells(COLS,a,'font-size:10px;padding:5px 8px;')}
+    </tr>
+    <tr id="ads_${key(a.n)}" style="display:none">
+      <td colspan="${COLS.length+1}" style="padding:0 0 0 20px;background:var(--bg)"><div id="ads_inner_${key(a.n)}"></div></td>
+    </tr>`).join('')+'</tbody>';
 }
 
 function toggleAdsetRow(campId,adsetName,campName,rowEl){
@@ -2102,56 +2072,39 @@ function toggleAdsetRow(campId,adsetName,campName,rowEl){
   // Mantém a bolinha de status do conjunto na seta
   const mt=getMT();
   const adset=mt?.adsets?.find(a=>a.n===adsetName&&a.camp===campName);
-  const dot=adset?statusDot(adset.status):'';
-  if(arrow) arrow.innerHTML=(open?'▼':'▶')+' '+dot+adsetName;
-  if(open){
-    const temAC=_temAC();
-    const ads=mt?.ads?.filter(a=>a.adset===adsetName&&a.camp===campName)||[];
-    const inner=document.getElementById('ads_inner_'+campId+'_'+key);
-    if(!inner) return;
-    if(!ads.length){inner.innerHTML=`<div style="padding:8px;font-size:10px;color:var(--muted)">${t('st_sem_criat')}</div>`;return;}
-    const isMob=window.innerWidth<=768;
-    if(isMob){
-      inner.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:400px">'+
-        '<thead><tr style="background:var(--surface2)">'+
-        `<th style="font-size:9px;padding:4px 8px;text-align:left;color:var(--muted2)">${t('st_criativo')}</th>`+
-        `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_invest')}</th>`+
-        `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_leads')}</th>`+
-        '<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">CTR</th>'+
-        `<th class="num" style="font-size:9px;padding:4px 8px;color:var(--muted2)">${t('col_cpl')}</th>`+
-        (temAC?`<th class="num" style="font-size:9px;padding:4px 8px;color:var(--accent,#B8860B)">${t('crm_col_real')}</th><th class="num" style="font-size:9px;padding:4px 8px;color:var(--accent,#B8860B)">${t('crm_col_cplreal')}</th>`:'')+
-        '</tr></thead><tbody>'+
-        ads.map(ad=>`<tr>
-          <td style="font-size:10px;padding:5px 8px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ad.n}">${statusDot(ad.status)}${ad.n}</td>
-          <td class="num" style="font-size:10px;padding:5px 8px">${fR(ad.spend)}</td>
-          <td class="num" style="font-size:10px;padding:5px 8px">${fN(ad.ld)}</td>
-          <td class="num ${funnelCls(ad.ctr,CTR_BOM,CTR_MEDIO).cls}" style="font-size:10px;padding:5px 8px">${fP(ad.ctr)}</td>
-          <td class="num ${cplCls(ad.cpl)}" style="font-size:10px;padding:5px 8px">${fR(ad.cpl)}</td>
-          ${temAC?(()=>{const lr=acLeadsAd(campName,ad.n,adsetName);const cr=_cplReal(ad.spend||0,lr);return `<td class="num" style="font-size:10px;padding:5px 8px;color:var(--accent,#B8860B);font-weight:700">${fN(lr)}</td><td class="num ${cplCls(cr)}" style="font-size:10px;padding:5px 8px">${fR(cr)}</td>`;})():''}
-        </tr>`).join('')+
-        '</tbody></table></div>';
-    } else {
-      inner.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:10px 10px 10px 0">'+
-        ads.map(ad=>{
-          const img=ad.thumb?`<img src="${ad.thumb}" style="width:100%;height:100%;object-fit:contain;background:var(--surface2)" loading="lazy" onerror="this.parentElement.innerHTML='🖼️'">`:'<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:24px;color:var(--muted2)">🖼️</div>';
-          const dotHTML=ad.status?`<span class="status-dot ${String(ad.status).toUpperCase()==='ACTIVE'?'active':'paused'}" data-tip="${String(ad.status).toUpperCase()}" style="position:absolute;top:5px;right:5px;width:10px;height:10px;z-index:2;margin:0;border:2px solid var(--surface)"></span>`:'';
-          return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;position:relative">
-            ${dotHTML}
-            <div style="width:100%;aspect-ratio:4/5;background:var(--surface2);overflow:hidden">${img}</div>
-            <div style="padding:6px 8px">
-              <div style="font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px" title="${ad.n}">${ad.n}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px">
-                <div><div style="font-size:7px;color:var(--muted2);text-transform:uppercase">${t('ad_leads')}</div><div style="font-size:10px;font-weight:700;font-family:monospace">${fN(ad.ld)}</div></div>
-                <div><div style="font-size:7px;color:var(--muted2);text-transform:uppercase">${t('ad_cpl')}</div><div class="${cplCls(ad.cpl)}" style="font-size:10px;font-weight:700;font-family:monospace">${fR(ad.cpl)}</div></div>
-                <div><div style="font-size:7px;color:var(--muted2);text-transform:uppercase">${t('ad_ctr')}</div><div style="font-size:10px;font-weight:700;font-family:monospace">${fP(ad.ctr)}</div></div>
-                <div><div style="font-size:7px;color:var(--muted2);text-transform:uppercase">${t('ad_invest')}</div><div style="font-size:10px;font-weight:700;font-family:monospace">${fR(ad.spend)}</div></div>
-                ${temAC?(()=>{const lr=acLeadsAd(campName,ad.n,adsetName);const cr=_cplReal(ad.spend||0,lr);return `<div style="grid-column:1/2;border-top:1px dashed var(--border);padding-top:2px;margin-top:1px"><div style="font-size:7px;color:var(--accent,#B8860B);text-transform:uppercase;font-weight:700">${t('crm_col_real')}</div><div style="font-size:10px;font-weight:700;font-family:monospace;color:var(--accent,#B8860B)">${fN(lr)}</div></div><div style="grid-column:2/3;border-top:1px dashed var(--border);padding-top:2px;margin-top:1px"><div style="font-size:7px;color:var(--accent,#B8860B);text-transform:uppercase;font-weight:700">${t('crm_col_cplreal')}</div><div class="${cplCls(cr)}" style="font-size:10px;font-weight:700;font-family:monospace">${fR(cr)}</div></div>`;})():''}
-              </div>
-            </div>
-          </div>`;
-        }).join('')+'</div>';
-    }
+  if(arrow) arrow.innerHTML=(open?'▼':'▶')+' '+(adset?statusDot(adset.status):'')+adsetName;
+  if(!open) return;
+  const ads=(mt?.ads||[]).filter(a=>a.adset===adsetName&&a.camp===campName).map(a=>campVis(a,campName,adsetName,a.n)).sort((a,b)=>(b.ld||0)-(a.ld||0)||(b.spend||0)-(a.spend||0));
+  const inner=document.getElementById('ads_inner_'+campId+'_'+key);
+  if(!inner) return;
+  if(!ads.length){inner.innerHTML=`<div style="padding:8px;font-size:10px;color:var(--muted)">${t('st_sem_criat')}</div>`;return;}
+  const cmp=campView==='cmp'&&_temVisoes();
+  if(window.innerWidth<=768){
+    const keep=cmp?['spend','ld_c','cpl_c','ld_g','cpl_g']:['spend','ld','ctr','tx_cv','cpl'], C=campCols().filter(c=>keep.includes(c.k));
+    const lbl=c=>c.l+(c.g==='c'?' CRM':c.g==='g'?' '+t('cv_ger_ab'):''), th='font-size:9px;padding:4px 8px;color:var(--muted2)';
+    inner.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:400px"><thead><tr style="background:var(--surface2)"><th style="${th};text-align:left">${t('st_criativo')}</th>${C.map(c=>`<th class="num" style="${th}">${lbl(c)}</th>`).join('')}</tr></thead><tbody>`+
+      ads.map(ad=>`<tr><td style="font-size:10px;padding:5px 8px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ad.n}">${statusDot(ad.status)}${ad.n}</td>${campCells(C,ad,'font-size:10px;padding:5px 8px;')}</tr>`).join('')+'</tbody></table></div>';
+    return;
   }
+  const box=(l,v,cls,cor)=>`<div><div style="font-size:7px;color:${cor||'var(--muted2)'};text-transform:uppercase">${l}</div><div class="${cls||''}" style="font-size:10px;font-weight:700;font-family:monospace">${v}</div></div>`;
+  inner.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:10px 10px 10px 0">'+
+    ads.map(ad=>{
+      const img=ad.thumb?`<img src="${ad.thumb}" style="width:100%;height:100%;object-fit:contain;background:var(--surface2)" loading="lazy" onerror="this.parentElement.innerHTML='🖼️'">`:'<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:24px;color:var(--muted2)">🖼️</div>';
+      const dotHTML=ad.status?`<span class="status-dot ${String(ad.status).toUpperCase()==='ACTIVE'?'active':'paused'}" data-tip="${String(ad.status).toUpperCase()}" style="position:absolute;top:5px;right:5px;width:10px;height:10px;z-index:2;margin:0;border:2px solid var(--surface)"></span>`:'';
+      const G=t('cv_ger_ab');
+      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;position:relative">
+        ${dotHTML}
+        <div style="width:100%;aspect-ratio:4/5;background:var(--surface2);overflow:hidden">${img}</div>
+        <div style="padding:6px 8px">
+          <div style="font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px" title="${ad.n}">${ad.n}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px">
+            ${cmp?box(t('ad_leads')+' CRM',fN(ad.ld_c),'','#b45309')+box(t('ad_cpl')+' CRM',fR(ad.cpl_c),cplCls(ad.cpl_c),'#b45309')+box(t('ad_leads')+' '+G,fN(ad.ld_g),'','#2563eb')+box(t('ad_cpl')+' '+G,fR(ad.cpl_g),cplCls(ad.cpl_g),'#2563eb')
+              :box(t('ad_leads'),fN(ad.ld))+box(t('ad_cpl'),fR(ad.cpl),cplCls(ad.cpl))}
+            ${box(t('ad_ctr'),fP(ad.ctr))}${box(t('ad_invest'),fR(ad.spend))}
+          </div>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
 }
 
 // ═══ CRIATIVOS & PÚBLICOS ═══
