@@ -900,6 +900,13 @@ def _eh_teste(fonte, form):
     """Registros de teste: utm_source começando com 'test' ou formulário marcado PRUEBA."""
     return fonte.str.strip().str.lower().str.startswith("test") | form.str.upper().str.contains("PRUEBA", regex=False)
 
+def _origem(fonte, conteudo, no_anuncio):
+    """'' = lead dos anúncios do lançamento; senão 'fonte|conteúdo' (e-mail, bio do Instagram…)."""
+    if no_anuncio: return ""
+    limpa = lambda s: "" if "{{" in str(s) or "no encontrado" in str(s).lower() else str(s).strip()
+    f = limpa(fonte).lower()
+    return f"{f}|" + ("" if f == "meta-ads" else limpa(conteudo))
+
 def _pagina(form):
     m = re.search(r"talleres-([a-z])\b", str(form).lower())
     return m.group(1).upper() if m else ""
@@ -937,7 +944,7 @@ def load_quali():
         q["pago"] = (q["us"].str.lower()=="meta-ads") & q["cp"].str.lower().str.contains(termo, regex=False)
         v = q[~q["teste"] & q["cor"].notna() & q["dia"].notna()]
         for _, r in v.iterrows():
-            res["rows"].append({"d": r["dia"].strftime("%d/%m/%y"), "c": r["cor"], "p": int(r["pago"]), "pg": _pagina(r["pg"]),
+            res["rows"].append({"d": r["dia"].strftime("%d/%m/%y"), "c": r["cor"], "p": int(r["pago"]), "pg": _pagina(r["pg"]), "o": _origem(r["us"], r["ad"], r["pago"]),
                                 "ad": r["ad"] if r["pago"] else "", "st": r["st"] if r["pago"] else ""})
         print(f"  ✓ Qualidade [{lb}]: {len(v)} respostas | {int(q['teste'].sum())} teste(s) fora | {int((~q['teste']).sum())-len(v)} sem cor/data")
         if lb in LCT_PESQ:
@@ -1014,7 +1021,8 @@ def apply_crm_leads(df):
                            "tel": bool(_ctel)}
         if _ctel: print(f"     telefone preenchido: {int(_tel.sum())} leads")
         if lb in LCT_QUALI:
-            QUALI_REG[lb] = [{"d": r["date"].strftime("%d/%m/%y"), "pg": _pagina(r["registro form"]), "p": int(pg)}
+            QUALI_REG[lb] = [{"d": r["date"].strftime("%d/%m/%y"), "pg": _pagina(r["registro form"]), "p": int(pg),
+                              "o": _origem(r["utm_source"], r["utm_content"], pg and termo in r["utm_campaign"].lower())}
                              for (_, r), pg in zip(crm.iterrows(), _pago)]
         n_org = int((~_pago).sum())
         crm = crm[_pago]

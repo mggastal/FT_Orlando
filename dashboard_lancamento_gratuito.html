@@ -351,6 +351,8 @@ details.desk-only{display:block!important;}
 .ql-t .cp-th{width:34px;height:42px;flex:0 0 auto;}
 .ql-t th.on,#qlPg th.on{color:var(--text);}
 .ql-t tfoot td,#qlPg tfoot td{font-weight:700;background:var(--surface2);}
+.ql-t tfoot tr.ql-sep td{background:transparent;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding-top:14px;text-align:left;}
+.ql-t tfoot tr.ql-out td{background:transparent;font-weight:500;}.ql-t tfoot tr.ql-out td:first-child{font-weight:600;}
 .ql-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 .ql-V,.ql-A,.ql-R{display:inline-block;min-width:26px;padding:2px 7px;border-radius:7px;text-align:center;font-weight:700;color:#fff;}
 .ql-V{background:#15803d;}.ql-A{background:#facc15;color:#422006;}.ql-R{background:#b91c1c;}.ql-0{opacity:.28;}
@@ -1305,8 +1307,8 @@ const TRANSLATIONS = {
   }
 };
 
-Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " {n} resposta(s) sem anúncio do Meta identificado ficam fora desta tabela.", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
-Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " {n} respuesta(s) sin anuncio de Meta identificado quedan fuera de esta tabla.", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
+Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
+Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
   ds_vis:'Visitas ao perfil',ds_cvis:'Custo / visita',ds_eng:'Engajamentos',ds_ceng:'Custo / engajamento',ds_tp:'ThruPlays',ds_ctp:'Custo / ThruPlay',
   ds_v75:'Views 75%',ds_cv75:'Custo / view 75%',ds_cv25:'Custo / view 25%',ds_hook:'Hook (25%)',ds_fin:'Finalização (100%)',ds_saves:'Salvos',ds_shares:'Compart.',ds_comm:'Coment.',
@@ -2347,39 +2349,45 @@ function qlOrd(arr,s){ return arr.sort((a,b)=>{ if(s.k==='n') return s.d*a.n.loc
 function qlCalc(o){ o.resp=o.V+o.A+o.R; o.pv=o.resp?o.V/o.resp*100:null; o.cpl=o.ld>0?o.sp/o.ld:null;
   ['V','A','R'].forEach(c=>o['c'+c]=o[c]>0&&o.sp>0?o.sp/o[c]:null); return o; }
 function qlPill(c,n){ return `<span class="ql-${c}${n?'':' ql-0'}">${fN(n)}</span>`; }
-function qlTable(id,cols,list,tot,sort,fn){
+function qlTable(id,cols,list,tot,sort,fn,out){   // out = {rows,tot}: origens fora dos anúncios, abaixo do total
   const th=cols.map(c=>`<th class="${sort.k===c.k?'on':''}" onclick="${fn}('${c.k}')">${c.l}${sort.k===c.k?(sort.d<0?' ▼':' ▲'):''}</th>`).join('');
   const tr=o=>'<tr>'+cols.map(c=>`<td>${c.f(o)}</td>`).join('')+'</tr>';
-  document.getElementById(id).innerHTML=`<thead><tr>${th}</tr></thead><tbody>${list.length?list.map(tr).join(''):`<tr><td colspan="${cols.length}">${t('sem_dados')}</td></tr>`}</tbody>${tot?`<tfoot>${tr(tot)}</tfoot>`:''}`;
+  document.getElementById(id).innerHTML=`<thead><tr>${th}</tr></thead><tbody>${list.length?list.map(tr).join(''):`<tr><td colspan="${cols.length}">${t('sem_dados')}</td></tr>`}</tbody>${tot?`<tfoot>${tr(tot)}${out&&out.rows.length?`<tr class="ql-sep"><td colspan="${cols.length}">${t('ql_out_ttl')}</td></tr>${out.rows.map(o=>tr(o).replace('<tr>','<tr class="ql-out">')).join('')}${tr(out.tot)}`:''}</tfoot>`:''}`;
 }
+// "email|correo-lista" → "Email · correo-lista"
+function qlOrigem(o){ const [f,c]=o.split('|'); if(f==='meta-ads') return t('ql_out_meta'); if(!f) return t('ql_out_sem'); return f[0].toUpperCase()+f.slice(1)+(c?' · '+c:''); }
 function renderQuali(){
   const Q=_ql(); if(!Q) return;
   const rows=Q.rows.filter(r=>_acInPeriodo(r.d)), regs=Q.regs.filter(r=>_acInPeriodo(r.d));
   // investimento e registros: mesma base da aba Criativos & Públicos
   const old=cpView; cpView=qlView; let base=[]; try{ base=(CRIPUB&&CRIPUB.rows)?cpAggregate():[]; }finally{ cpView=old; }
   const map={}; base.forEach(o=>map[o.n]={n:o.n,sp:o.sp,ld:o.ld,thumb:o.thumb,V:0,A:0,R:0});
-  let fora=0;
-  rows.forEach(r=>{ if(!r.p){ fora++; return; }
+  const om={}, go=o=>om[o]||(om[o]={n:qlOrigem(o),sp:0,ld:0,V:0,A:0,R:0});
+  regs.forEach(r=>{ if(r.o) go(r.o).ld++; });
+  rows.forEach(r=>{ if(!r.p){ go(r.o||'|')[r.c]++; return; }
     const k=(qlView==='cri'?r.ad:cpPubKey(r.st))||'(?)'; (map[k]||(map[k]={n:k,sp:0,ld:0,V:0,A:0,R:0}))[r.c]++; });
   const list=Object.values(map).map(qlCalc);
-  const tot=qlCalc(list.reduce((a,o)=>{ ['sp','ld','V','A','R'].forEach(k=>a[k]+=o[k]); return a; },{n:t('col_total'),sp:0,ld:0,V:0,A:0,R:0}));
+  const tot=qlCalc(list.reduce((a,o)=>{ ['sp','ld','V','A','R'].forEach(k=>a[k]+=o[k]); return a; },{n:t('ql_tot_ads'),sp:0,ld:0,V:0,A:0,R:0}));
+  const outros=Object.values(om).map(o=>Object.assign(qlCalc(o),{cpl:null,fora:1})).sort((a,b)=>b.ld-a.ld||b.resp-a.resp);
+  const geral=qlCalc([tot,...outros].reduce((a,o)=>{ ['ld','V','A','R'].forEach(k=>a[k]+=o[k]); return a; },{n:t('ql_tot_geral'),sp:0,ld:0,V:0,A:0,R:0})); geral.cpl=null; geral.fora=1;
+  const nR=geral.ld-tot.ld, nP=geral.resp-tot.resp, mais=n=>n?`<br>${cpTf('ql_mais',{n:fN(n)})}`:'';
   const av=[]; if(!Q.ok_reg) av.push(t('ql_av_reg')); if(!Q.ok_cor) av.push(t('ql_av_cor'));
   document.getElementById('qlAviso').innerHTML=av.map(x=>`<div class="ql-av">${x}</div>`).join('');
   const k=(cor,l,v,s)=>`<div class="kpi" style="--kc:${cor}"><div class="kpi-lbl">${l}</div><div class="kpi-val" style="color:var(--text)">${v}</div><div class="kpi-sub">${s}</div></div>`;
   const kc=(c,cor,desc)=>k(cor,t('ql_'+c),fN(tot[c])+(tot.resp?` <span style="font-size:12px;font-weight:600;color:var(--muted)">${(tot[c]/tot.resp*100).toFixed(0)}%</span>`:''),`${t(desc)} · <b>${fR(tot['c'+c])}</b> ${t('ql_cada')}`);
   document.getElementById('qlKpis').innerHTML=
-    k('#334155',t('kpi_invest'),fR(tot.sp),'Meta Ads')+k('#3b82f6',t('ql_reg'),fN(tot.ld),`${t('kpi_cpl')} <b>${fR(tot.cpl)}</b>`)
-    +k('#7c3aed',t('ql_resp'),fN(tot.resp),cpTf('ql_resp_sub',{p:fP(tot.ld>0?tot.resp/tot.ld*100:null)}))
+    k('#334155',t('kpi_invest'),fR(tot.sp),'Meta Ads')+k('#3b82f6',t('ql_reg_ads'),fN(tot.ld),`${t('kpi_cpl')} <b>${fR(tot.cpl)}</b>${mais(nR)}`)
+    +k('#7c3aed',t('ql_resp_ads'),fN(tot.resp),cpTf('ql_resp_sub',{p:fP(tot.ld>0?tot.resp/tot.ld*100:null)})+mais(nP))
     +kc('V','#15803d','ql_bom')+kc('A','#eab308','ql_med')+kc('R','#b91c1c','ql_ruim');
   document.getElementById('qlTtl').textContent=t(qlView==='cri'?'ql_ttl_cri':'ql_ttl_pub');
   const cores=['V','A','R'].map(c=>({k:c,l:t('ql_'+c),f:o=>qlPill(c,o[c])}));
   qlTable('qlTbl',[
-    {k:'n',l:t(qlView==='cri'?'cp_criativo':'cp_publico'),f:o=>`<div class="ds-n">${qlView==='cri'&&o!==tot?cpThumbHtml(o,'cp-th'):''}<span>${cpEsc(o.n)}</span></div>`},
-    {k:'sp',l:t('col_invest'),f:o=>fR(o.sp)},{k:'ld',l:t('ql_reg'),f:o=>fN(o.ld)},{k:'cpl',l:t('col_cpl'),f:o=>fR(o.cpl)},{k:'resp',l:t('ql_resp'),f:o=>fN(o.resp)},
+    {k:'n',l:t(qlView==='cri'?'cp_criativo':'cp_publico'),f:o=>`<div class="ds-n">${qlView==='cri'&&o!==tot&&!o.fora?cpThumbHtml(o,'cp-th'):''}<span>${cpEsc(o.n)}</span></div>`},
+    {k:'sp',l:t('col_invest'),f:o=>o.sp?fR(o.sp):'—'},{k:'ld',l:t('ql_reg'),f:o=>fN(o.ld)},{k:'cpl',l:t('col_cpl'),f:o=>fR(o.cpl)},{k:'resp',l:t('ql_resp'),f:o=>fN(o.resp)},
     ...cores,{k:'pv',l:t('ql_pv'),f:o=>fP(o.pv)},
     ...['V','A','R'].map(c=>({k:'c'+c,l:t('ql_c'+c),f:o=>fR(o['c'+c])}))
-  ],qlOrd(list,qlSort),list.length?tot:null,qlSort,'qlSortBy');
-  document.getElementById('qlNota').textContent=t('ql_nota')+(fora?cpTf('ql_fora',{n:fora}):'');
+  ],qlOrd(list,qlSort),list.length||outros.length?tot:null,qlSort,'qlSortBy',{rows:outros,tot:geral});
+  document.getElementById('qlNota').textContent=t('ql_nota')+(outros.length?t('ql_fora'):'');
   const pm={}, g=x=>pm[x]||(pm[x]={n:x?cpTf('ql_pgn',{x}):t('ql_outras'),sp:0,ld:0,V:0,A:0,R:0});
   g('A'); g('B'); regs.forEach(r=>g(r.pg).ld++); rows.forEach(r=>g(r.pg)[r.c]++);
   qlTable('qlPg',[{k:'n',l:t('ql_pg'),f:o=>o.n},{k:'ld',l:t('ql_reg'),f:o=>fN(o.ld)},{k:'resp',l:t('ql_resp'),f:o=>fN(o.resp)},...cores,{k:'pv',l:t('ql_pv'),f:o=>fP(o.pv)}],
