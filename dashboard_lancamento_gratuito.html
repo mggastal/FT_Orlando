@@ -377,6 +377,20 @@ details.desk-only{display:block!important;}
 .tel-t .pq{font-size:9px;color:var(--muted2);font-weight:500;margin-left:5px;}
 .crm-utm-cpl{min-width:64px;text-align:right;color:var(--muted);font-size:10px;}
 
+/* ═══ COMPARAR LANÇAMENTOS ═══ */
+.cmp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;}
+.cmp-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--sh);border-top:3px solid var(--cc);}
+.cmp-card-hd{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;}
+.cmp-card-sub{font-size:10px;color:var(--muted);margin:2px 0 8px;}
+.cmp-card-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.cmp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cc);margin-right:5px;vertical-align:middle;}
+.cmp-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;background:var(--accent);padding:1px 6px;border-radius:5px;}
+.cmp-tbl table{min-width:360px;}
+.cmp-tbl tbody td:first-child{font-weight:600;}
+.cmp-best{color:#059669;font-weight:700;background:#05966912;}
+.cmp-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.cmp-empty{padding:16px;color:var(--muted);font-size:12px;}
+@media(max-width:900px){.cmp-bars{grid-template-columns:1fr 1fr;}}
 .vb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;}
 .vb-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
 .vb-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
@@ -465,6 +479,7 @@ details.desk-only{display:block!important;}
     <button class="sb-item" id="sbQuali" style="display:none" onclick="goPage('quali',this)"><span class="ico">🚦</span><span data-i18n="nav_quali">Qualidade dos Leads</span></button>
     <button class="sb-item" id="sbPesquisa" onclick="goPage('pesquisa',this)"><span class="ico">🔍</span><span data-i18n="nav_pesquisa">Pesquisa</span></button>
     <button class="sb-item" id="sbLp" onclick="goPage('lp',this)"><span class="ico">⚖️</span><span data-i18n="nav_lp">Comparar LPs</span></button>
+    <button class="sb-item" id="sbCmp" style="display:none" onclick="goPage('cmp',this)"><span class="ico">🆚</span><span id="sbCmpLbl"></span></button>
     <button class="sb-item" id="sbVendas" onclick="goPage('vendas',this)"><span class="ico">💰</span><span data-i18n="nav_vendas">Vendas</span></button>
     <button class="sb-item" id="sbCrm" onclick="goPage('crm',this)"><span class="ico">🎯</span><span data-i18n="nav_crm">ActiveCampaign</span></button>
   </nav>
@@ -646,6 +661,33 @@ details.desk-only{display:block!important;}
 
 
     <!-- VENDAS -->
+    <!-- COMPARAR LANÇAMENTOS -->
+    <div class="page-section" id="page-cmp">
+      <div class="cp-bar">
+        <div class="cp-toggle" id="cmpToggle">
+          <button data-v="full" onclick="setCmpModo('full')" data-i18n="cmp_completo">Lançamento completo</button>
+          <button class="on" data-v="same" onclick="setCmpModo('same')" id="cmpSameLbl">Mesmos dias</button>
+        </div>
+        <span class="cp-sub" id="cmpNota"></span>
+      </div>
+      <div id="cmpBody">
+        <div class="cmp-cards" id="cmpCards"></div>
+        <div class="tc mb14 cmp-tbl" id="cmpTbl"></div>
+        <div class="cmp-bars mb14">
+          <div class="cc"><div class="cc-t">CPL</div><div class="cw" style="height:150px"><canvas id="chCmpB1"></canvas></div></div>
+          <div class="cc"><div class="cc-t">CPM</div><div class="cw" style="height:150px"><canvas id="chCmpB2"></canvas></div></div>
+          <div class="cc"><div class="cc-t">CTR</div><div class="cw" style="height:150px"><canvas id="chCmpB3"></canvas></div></div>
+          <div class="cc"><div class="cc-t" data-i18n="cmp_m_conv">Conversão LP</div><div class="cw" style="height:150px"><canvas id="chCmpB4"></canvas></div></div>
+        </div>
+        <div class="g2">
+          <div class="cc"><div class="cc-t" data-i18n="cmp_ch_leads">Leads acumulados por dia de captação</div><div class="cw" style="height:220px"><canvas id="chCmpLeads"></canvas></div></div>
+          <div class="cc"><div class="cc-t" data-i18n="cmp_ch_cpl">CPL acumulado por dia de captação</div><div class="cw" style="height:220px"><canvas id="chCmpCpl"></canvas></div></div>
+          <div class="cc"><div class="cc-t" data-i18n="cmp_ch_spend">Investimento por dia</div><div class="cw" style="height:220px"><canvas id="chCmpSpend"></canvas></div></div>
+          <div class="cc"><div class="cc-t" data-i18n="cmp_ch_cpldia">CPL do dia</div><div class="cw" style="height:220px"><canvas id="chCmpCplDia"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
     <!-- COMPARAR LPs -->
     <div class="page-section" id="page-lp">
       <div style="margin-bottom:16px">
@@ -801,6 +843,7 @@ const QUALI = null;   // {lançamento: {rows:[{d,c,p,pg,ad,st}], regs:[{d,pg,p}]
 function _ql(){ return (QUALI && QUALI[filtroAtivo]) || null; }
 const LCT_TXCONV = {};   // {lançamento: [verde a partir de, amarelo a partir de]} → meta da taxa de conversão; sem entrada = meta geral
 function _txMeta(){ return (LCT_TXCONV && LCT_TXCONV[filtroAtivo]) || [TX_CONV_BOM,TX_CONV_MEDIO]; }
+const LCT_COMPARA = [];   // [[anterior, atual], …] → página Comparar lançamentos
 const LCT_VERBA = {};   // {lançamento: verba total} → barra de verba na página Meta Ads
 const LCT_LP = {};   // {lançamento: {P1:"A",P2:"B"}} → comparativo de LPs pelo campo PÁGINA (nomenclatura FT)
 function _lpL(){ return (LCT_LP && LCT_LP[filtroAtivo]) || null; }
@@ -1328,6 +1371,8 @@ const TRANSLATIONS = {
   }
 };
 
+Object.assign(TRANSLATIONS.PT,{nav_cmp:'Comparar',cmp_completo:'Lançamento completo',cmp_mesmos:'Primeiros {n} dias',cmp_nota:'Leads do CRM nos dois lançamentos. Não usa o filtro de data. D1 = primeiro dia com investimento.',cmp_parcial:'O D{n} do {l} ainda está em andamento.',cmp_atual:'atual',cmp_dias:'dias',cmp_m_dias:'Dias de captação',cmp_m_spdia:'Invest. / dia',cmp_m_lddia:'Leads / dia',cmp_m_conv:'Conversão LP',cmp_ch_leads:'Leads acumulados por dia de captação',cmp_ch_cpl:'CPL acumulado por dia de captação',cmp_ch_spend:'Investimento por dia',cmp_ch_cpldia:'CPL do dia'});
+Object.assign(TRANSLATIONS.ES,{nav_cmp:'Comparar',cmp_completo:'Lanzamiento completo',cmp_mesmos:'Primeros {n} días',cmp_nota:'Leads del CRM en los dos lanzamientos. No usa el filtro de fecha. D1 = primer día con inversión.',cmp_parcial:'El D{n} de {l} todavía está en curso.',cmp_atual:'actual',cmp_dias:'días',cmp_m_dias:'Días de captación',cmp_m_spdia:'Inversión / día',cmp_m_lddia:'Leads / día',cmp_m_conv:'Conversión LP',cmp_ch_leads:'Leads acumulados por día de captación',cmp_ch_cpl:'CPL acumulado por día de captación',cmp_ch_spend:'Inversión por día',cmp_ch_cpldia:'CPL del día'});
 Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "cv_ger": "Gerenciador", "cv_ger_ab": "Ger.", "cv_cmp": "Comparar", "cv_dif": "Diferença", "cv_nota_crm": "Leads que entraram no Active, pela UTM", "cv_nota_ger": "Leads que o Meta atribui no gerenciador", "cv_nota_cmp": "Diferença = leads do CRM menos leads do gerenciador", "temp_conv": "Conv.", "lp_q_resp": "Respostas na pesquisa", "lp_q_de": "{p} dos leads", "lp_q_custo": "invest. ÷ verdes", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
 Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "cv_ger": "Administrador", "cv_ger_ab": "Adm.", "cv_cmp": "Comparar", "cv_dif": "Diferencia", "cv_nota_crm": "Leads que entraron en Active, por UTM", "cv_nota_ger": "Leads que Meta atribuye en el administrador", "cv_nota_cmp": "Diferencia = leads del CRM menos leads del administrador", "temp_conv": "Conv.", "lp_q_resp": "Respuestas en la encuesta", "lp_q_de": "{p} de los leads", "lp_q_custo": "inversión ÷ verdes", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
@@ -1358,12 +1403,13 @@ function t(key){
 }
 
 function applyI18n(){
+  const _cl=document.getElementById('sbCmpLbl'); if(_cl) _cl.textContent=cmpTitulo();
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const key=el.getAttribute('data-i18n');
     el.textContent=t(key);
   });
   // Atualiza título da página e topbar
-  const titles={meta:t('nav_meta'),diario:t('nav_diario'),pesquisa:t('nav_pesquisa'),lp:t('nav_lp'),vendas:t('nav_vendas'),cripub:t('nav_cripub'),quali:t('nav_quali')};
+  const titles={meta:t('nav_meta'),diario:t('nav_diario'),pesquisa:t('nav_pesquisa'),lp:t('nav_lp'),vendas:t('nav_vendas'),cripub:t('nav_cripub'),quali:t('nav_quali'),cmp:cmpTitulo()};
   const activeP=document.querySelector('.page-section.active')?.id?.replace('page-','');
   if(activeP && titles[activeP]) document.getElementById('pageTitle').textContent=titles[activeP];
   // Atualiza o botão 'Tudo' da lct-bar (texto traduzido)
@@ -3067,6 +3113,8 @@ function updSbLct(){
   if(sg) sg.style.display=mo?'none':'';
   const ql=!!_ql(), sq=document.getElementById('sbQuali');
   if(sq) sq.style.display=ql?'':'none';
+  const cg=CMP(), sc=document.getElementById('sbCmp');
+  if(sc){ sc.style.display=cg?'':'none'; document.getElementById('sbCmpLbl').textContent=cmpTitulo(); }
   const ds=_distrib(), sd=document.getElementById('sbDistrib');
   if(sd) sd.style.display=ds?'':'none';
   if(ds){ ['sbMeta','sbDiario','sbCripub','sbPesquisa','sbLp','sbVendas','sbCrm'].forEach(i=>{const e=document.getElementById(i); if(e) e.style.display='none';}); }
@@ -3075,6 +3123,7 @@ function updSbLct(){
   if(ds && cur0!=='distrib'){ goPage('distrib',sd); return; }
   if(!ds && cur0==='distrib'){ goPage('meta',document.getElementById('sbMeta')); return; }
   if(!ql && cur0==='quali'){ goPage('meta',document.getElementById('sbMeta')); return; }
+  if(!cg && cur0==='cmp'){ goPage('meta',document.getElementById('sbMeta')); return; }
   const cur=cur0;
   if((mo && ((cur==='lp' && !_lpL()) || (cur==='pesquisa' && !_pesL()))) || (mo && cur==='crm' && !lctCrm) || (cur==='cripub' && !(CRIPUB&&CRIPUB.rows))){
     goPage('meta', document.querySelector('.sb-item'));
@@ -3101,11 +3150,132 @@ function rerenderActive(){
   if(p==='cripub')   renderCripub();
   if(p==='distrib')  renderDistrib();
   if(p==='quali')    renderQuali();
+  if(p==='cmp')      renderCmp();
   applyI18n();
   setTimeout(()=>{Object.values({...CH,...PC}).forEach(c=>{try{c.resize();}catch(e){}});},60);
 }
 
 // ═══ NAVEGAÇÃO ═══
+// ═══ COMPARAR LANÇAMENTOS (ex.: GR14 × GR15) ═══
+// Usa META_DAILY de cada código; leads do CRM nos dois lados. Ignora o filtro de período:
+// compara os N primeiros dias (N = dias do lançamento atual) ou os lançamentos inteiros.
+let cmpModo='same';
+function CMP(){ return (LCT_COMPARA||[]).find(g=>g.includes(filtroAtivo)&&g.every(c=>META_DAILY&&META_DAILY[c]))||null; }
+function cmpTitulo(){ const g=CMP(); return t('nav_cmp')+(g?' '+[...g].reverse().join(' × '):''); }
+// leads do CRM por dia quando o lançamento usa a base geral do ActiveCampaign (GR14); os outros já têm o CRM em META_DAILY
+function cmpCrm(code){
+  if(!AC_DATA||!AC_DATA.raw||(LCT_META_ONLY||[]).includes(code)) return null;
+  const tm=String((LCT_TERMOS&&LCT_TERMOS[code])||code).toLowerCase(), o={};
+  AC_DATA.raw.forEach(r=>{ if(_isPago(r)&&String(r.uc||'').toLowerCase().includes(tm)) o[r.d]=(o[r.d]||0)+1; });
+  return o;
+}
+const CMP_CORES=['#94a3b8','#B8860B','#3b82f6','#B8860B','#059669','#9333ea','#dc2626'];
+function cmpSeries(code){
+  const d=META_DAILY?.[code]; if(!d?.days?.length) return null;
+  const crm=cmpCrm(code);
+  const dts=d.days.map(parseDayStr);
+  const i0=d.spend.findIndex(v=>(v||0)>0); if(i0<0) return null;
+  let i1=d.spend.length-1; while(i1>i0&&!((d.spend[i1]||0)>0)) i1--;
+  const t0=dts[i0], rows=[];
+  for(let i=i0;i<=i1;i++) rows.push({off:Math.round((dts[i]-t0)/864e5),day:d.days[i],
+    sp:d.spend[i]||0,imp:d.impressions[i]||0,lc:d.link_clicks[i]||0,pv:d.page_view[i]||0,ld:crm?(crm[d.days[i]]||0):(d.leads[i]||0)});
+  return {code,rows,ini:d.days[i0],fim:d.days[i1],nDias:rows[rows.length-1].off+1};
+}
+function cmpTot(rows,nDias){
+  const s={sp:0,imp:0,lc:0,pv:0,ld:0}; rows.forEach(r=>{s.sp+=r.sp;s.imp+=r.imp;s.lc+=r.lc;s.pv+=r.pv;s.ld+=r.ld;});
+  return {...s,sp:r2(s.sp),cpl:s.ld>0?r2(s.sp/s.ld):null,cpm:s.imp>0?r2(s.sp/s.imp*1000):null,
+    ctr:s.imp>0?r2(s.lc/s.imp*100):null,cr:s.lc>0?r2(s.pv/s.lc*100):null,conv:s.pv>0?r2(s.ld/s.pv*100):null,
+    cpc:s.lc>0?r2(s.sp/s.lc):null,spDia:nDias?r2(s.sp/nDias):null,ldDia:nDias?r2(s.ld/nDias):null,nDias};
+}
+function setCmpModo(m){
+  cmpModo=m;
+  document.querySelectorAll('#cmpToggle button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  renderCmp();
+}
+function renderCmp(){
+  const codes=CMP()||[];
+  document.querySelectorAll('#cmpToggle button').forEach(b=>b.classList.toggle('on',b.dataset.v===cmpModo));
+  const S=codes.map(cmpSeries).filter(Boolean);
+  const el=document.getElementById('cmpBody');
+  if(!S.length){el.innerHTML=`<div class="cmp-empty">${t('sem_dados')}</div>`;return;}
+  const ult=S[S.length-1], N=ult.nDias;
+  document.getElementById('cmpSameLbl').textContent=t('cmp_mesmos').replace('{n}',N);
+  const L=S.map((s,i)=>{
+    const rows=cmpModo==='same'?s.rows.filter(r=>r.off<N):s.rows;
+    const nd=cmpModo==='same'?Math.min(N,s.nDias):s.nDias;
+    return {...s,cor:CMP_CORES[i%CMP_CORES.length],rows,tot:cmpTot(rows,nd)};
+  });
+  const hj=(typeof HORA_GERACAO==='string'?HORA_GERACAO:'').slice(0,5);
+  document.getElementById('cmpNota').textContent=t('cmp_nota')+(hj&&ult.fim.slice(0,5)===hj?' '+t('cmp_parcial').replace('{l}',ult.code).replace('{n}',N):'');
+  // cards
+  document.getElementById('cmpCards').innerHTML=L.map(l=>`
+    <div class="cmp-card" style="--cc:${l.cor}">
+      <div class="cmp-card-hd"><span class="cmp-dot"></span>${l.code}${l===L[L.length-1]?` <span class="cmp-tag">${t('cmp_atual')}</span>`:''}</div>
+      <div class="cmp-card-sub">${l.ini} → ${l.fim} · ${l.nDias} ${t('cmp_dias')}</div>
+      <div class="cmp-card-kpis">
+        <div><div class="as-l">${t('kpi_invest')}</div><div class="as-v">${fR(l.tot.sp)}</div></div>
+        <div><div class="as-l">${t('kpi_leads')}</div><div class="as-v">${fN(l.tot.ld)}</div></div>
+        <div><div class="as-l">CPL</div><div class="as-v ${cplCls(l.tot.cpl)}">${fR(l.tot.cpl)}</div></div>
+      </div></div>`).join('');
+  // tabela
+  const M=[
+    ['cmp_m_dias','nDias',fN,0],['kpi_invest','sp',fR,0],['cmp_m_spdia','spDia',fR,0],
+    ['col_impr','imp',fN,0],['col_cliques','lc',fN,0],['PV','pv',fN,0],['kpi_leads','ld',fN,0],['cmp_m_lddia','ldDia',v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1}),0],
+    ['CPL','cpl',fR,-1],['CPM','cpm',fR,-1],['CPC','cpc',fR,-1],
+    ['CTR','ctr',fP,1],['Connect Rate','cr',fP,1],['cmp_m_conv','conv',fP,1],
+  ];
+  const lbl=k=>{const v=t(k);return v===k?k:v;};
+  const head=`<tr><th>${t('lp_metrica')}</th>${L.map(l=>`<th class="num"><span class="cmp-dot" style="--cc:${l.cor}"></span>${l.code}</th>`).join('')}${L.length>1?`<th class="num">${L[L.length-1].code} × ${L[L.length-2].code}</th>`:''}</tr>`;
+  const body=M.map(([k,f,fmt,dir])=>{
+    const vals=L.map(l=>l.tot[f]);
+    const valid=vals.filter(v=>v!=null);
+    const best=dir&&valid.length>1?(dir<0?Math.min(...valid):Math.max(...valid)):null;
+    let delta='';
+    if(L.length>1){
+      const a=vals[vals.length-1],b=vals[vals.length-2];
+      if(a!=null&&b!=null&&b!==0){
+        const p=(a/b-1)*100, good=dir?(dir<0?p<0:p>0):null;
+        delta=`<td class="num ${good==null?'':(good?'cg':'cr')}">${p>0?'+':''}${p.toFixed(1).replace('.',',')}%</td>`;
+      } else delta='<td class="num cn">—</td>';
+    }
+    return `<tr><td>${lbl(k)}</td>${vals.map(v=>`<td class="num${best!=null&&v===best?' cmp-best':''}">${fmt(v)}</td>`).join('')}${delta}</tr>`;
+  }).join('');
+  document.getElementById('cmpTbl').innerHTML=`<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  // gráficos por dia de captação
+  const maxOff=Math.max(...L.map(l=>l.rows.length?l.rows[l.rows.length-1].off:0));
+  const labels=Array.from({length:maxOff+1},(_,i)=>'D'+(i+1));
+  function serie(l,fn){
+    const arr=Array(maxOff+1).fill(null); let acc={sp:0,ld:0};
+    const byOff={}; l.rows.forEach(r=>byOff[r.off]=r);
+    const last=l.rows.length?l.rows[l.rows.length-1].off:-1;
+    for(let i=0;i<=last;i++){const r=byOff[i]||{sp:0,ld:0}; acc.sp+=r.sp; acc.ld+=r.ld; arr[i]=fn(r,acc);}
+    return arr;
+  }
+  const mk=(id,fn,yfmt,type='line')=>{
+    dc(id);
+    CH[id]=new Chart(document.getElementById(id),{type,
+      data:{labels,datasets:L.map(l=>({label:l.code,data:serie(l,fn),borderColor:l.cor,backgroundColor:type==='bar'?l.cor+'cc':l.cor+'22',
+        borderWidth:l===L[L.length-1]?2.6:1.8,pointRadius:2.5,tension:.25,spanGaps:true,
+        datalabels:{display:'auto',opacity:()=>showLabels?1:0,anchor:'center',clip:false,offset:3,color:l.cor,
+          align:c=>{const v=c.dataset.data[c.dataIndex],o=c.chart.data.datasets[c.datasetIndex?0:1]?.data[c.dataIndex]; return o==null||v>o||(v===o&&c.datasetIndex)?'top':'bottom';},font:{size:labelSize,weight:'bold'},formatter:v=>v==null?'':yfmt(v)}}))},
+      options:{...bo(),layout:{padding:{top:6}},scales:{x:{offset:true,ticks:{color:TXT(),font:bf,maxTicksLimit:16},grid:{color:GRID()}},
+        y:{ticks:{color:TXT(),font:bf,callback:yfmt},grid:{color:GRID()},min:0,grace:'15%'}}}});
+  };
+  mk('chCmpLeads',(r,a)=>a.ld,v=>fN(v));
+  mk('chCmpCpl',(r,a)=>a.ld>0?r2(a.sp/a.ld):null,v=>fR(v));
+  mk('chCmpSpend',(r)=>r2(r.sp),v=>fR(v));
+  mk('chCmpCplDia',(r)=>r.ld>0?r2(r.sp/r.ld):null,v=>fR(v));
+  // barras por métrica
+  [['chCmpB1','cpl',fR],['chCmpB2','cpm',fR],['chCmpB3','ctr',fP],['chCmpB4','conv',fP]].forEach(([id,f,fmt])=>{
+    dc(id);
+    CH[id]=new Chart(document.getElementById(id),{type:'bar',
+      data:{labels:L.map(l=>l.code),datasets:[{data:L.map(l=>l.tot[f]),backgroundColor:L.map(l=>l.cor),borderRadius:4,
+        datalabels:{display:()=>showLabels,anchor:'end',align:'top',offset:2,color:TXT(),font:{size:labelSize+1,weight:'bold'},formatter:v=>v==null?'':fmt(v)}}]},
+      options:{...bo(),plugins:{...bo().plugins,legend:{display:false}},layout:{padding:{top:16}},
+        scales:{x:{ticks:{color:TXT(),font:bf},grid:{display:false}},y:{ticks:{color:TXT(),font:bf,callback:v=>fmt(v)},grid:{color:GRID()},min:0,grace:'15%'}}}});
+  });
+}
+
 // ═══ COMPARAÇÃO LP (A × B, com quente/frio) ═══
 // Detecta LPs pelo nome da campanha do lançamento ativo (LP_A / LP_B), cruza Meta (getMT)
 // com leads reais do CRM (acRowsPeriodo) e monta funil + taxas + CPL real de cada LP.
@@ -3697,7 +3867,7 @@ function goPage(p,btn){
   document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
   if(btn) btn.classList.add('active');
-  const titles={meta:t('nav_meta'),diario:t('nav_diario'),pesquisa:t('nav_pesquisa'),lp:t('nav_lp'),crm:t('nav_crm'),cripub:t('nav_cripub'),distrib:t('nav_distrib'),quali:t('nav_quali')};
+  const titles={meta:t('nav_meta'),diario:t('nav_diario'),pesquisa:t('nav_pesquisa'),lp:t('nav_lp'),crm:t('nav_crm'),cripub:t('nav_cripub'),distrib:t('nav_distrib'),quali:t('nav_quali'),cmp:cmpTitulo()};
   document.getElementById('pageTitle').textContent=titles[p]||p;
   if(p==='meta')     renderMeta();
   if(p==='diario')   renderDiario();
@@ -3708,6 +3878,7 @@ function goPage(p,btn){
   if(p==='cripub')   renderCripub();
   if(p==='distrib')  renderDistrib();
   if(p==='quali')    renderQuali();
+  if(p==='cmp')      renderCmp();
   applyI18n();
   setTimeout(()=>{Object.values({...CH,...PC}).forEach(c=>{try{c.resize();}catch(e){}});},80);
   if(window.innerWidth<=768) closeSb();
