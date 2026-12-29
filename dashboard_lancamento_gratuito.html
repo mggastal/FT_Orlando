@@ -377,6 +377,14 @@ details.desk-only{display:block!important;}
 .tel-t .pq{font-size:9px;color:var(--muted2);font-weight:500;margin-left:5px;}
 .crm-utm-cpl{min-width:64px;text-align:right;color:var(--muted);font-size:10px;}
 
+.vb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;}
+.vb-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px;}
+.vb-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+.vb-val{font-size:13px;color:var(--muted);}
+.vb-val b{color:var(--text);font-weight:700;}
+.vb-trk{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--border);}
+.vb-fill{height:100%;border-radius:99px;background:var(--accent);min-width:4px;}
+.vb-fill.over{background:#dc2626;}
 .lpcmp-grid{display:grid;gap:16px;grid-template-columns:1fr 1fr;}
 @media(max-width:1200px){.lpcmp-grid{grid-template-columns:1fr 1fr !important;}}
 @media(max-width:760px){.lpcmp-grid{grid-template-columns:1fr !important;}}
@@ -586,6 +594,7 @@ details.desk-only{display:block!important;}
         </summary>
         <div style="padding:0 14px 12px;" id="metaCampFilter"></div>
       </details>
+      <div class="vb-card mb14" id="verbaCard" style="display:none"></div>
       <div class="krow k3 mb14" id="metaKpis"></div>
       <div class="g73">
         <div class="funnel-card" style="margin-bottom:0"><div class="funnel-title" data-i18n="funil_ttl">Funil de Captação</div><div class="funnel-steps" id="funnelSteps"></div></div>
@@ -788,6 +797,7 @@ function _acLct(){ return (typeof AC_DATA_LCT!=='undefined' && AC_DATA_LCT && AC
 const CRIPUB = null;
 const QUALI = null;   // {lançamento: {rows:[{d,c,p,pg,ad,st}], regs:[{d,pg,p}], ok_reg, ok_cor}} → semáforo da pesquisa
 function _ql(){ return (QUALI && QUALI[filtroAtivo]) || null; }
+const LCT_VERBA = {};   // {lançamento: verba total} → barra de verba na página Meta Ads
 const LCT_LP = {};   // {lançamento: {P1:"A",P2:"B"}} → comparativo de LPs pelo campo PÁGINA (nomenclatura FT)
 function _lpL(){ return (LCT_LP && LCT_LP[filtroAtivo]) || null; }
 const LCT_DISTRIB = [];   // lançamentos de distribuição/envolvimento (página própria)
@@ -888,6 +898,7 @@ const TRANSLATIONS = {
     sem_criativos:    'Sem criativos',
     // KPI labels
     kpi_invest:       'Investimento',
+    vb_ttl:'Verba do lançamento', vb_de:'de', vb_resta:'restam', vb_passou:'acima em',
     kpi_leads:        'Leads',
     kpi_cpl:          'CPL',
     kpi_cap:          'captados no período',
@@ -1135,6 +1146,7 @@ const TRANSLATIONS = {
     sem_dados:        'Sin datos',
     sem_criativos:    'Sin creativos',
     kpi_invest:       'Inversión',
+    vb_ttl:'Presupuesto del lanzamiento', vb_de:'de', vb_resta:'quedan', vb_passou:'superado en',
     kpi_leads:        'Leads',
     kpi_cpl:          'CPL',
     kpi_cap:          'captados en el período',
@@ -1671,7 +1683,20 @@ function buildFunnel(mk){
 }
 
 // ═══ META ADS ═══
+// Barra de verba: sempre o gasto total do lançamento (não muda com o filtro de data ou de campanha)
+function renderVerba(){
+  const el=document.getElementById('verbaCard'); if(!el) return;
+  const tot=(LCT_VERBA&&LCT_VERBA[filtroAtivo])||0;
+  if(!tot){ el.style.display='none'; el.innerHTML=''; return; }
+  const sp=(META_KPIS&&META_KPIS[filtroAtivo]&&META_KPIS[filtroAtivo].spend)||0;
+  const p=sp/tot*100, falta=tot-sp;
+  el.style.display='';
+  el.innerHTML=`<div class="vb-top"><span class="vb-lbl">${t('vb_ttl')}</span>
+    <span class="vb-val"><b>${fR(sp)}</b> ${t('vb_de')} <b>${fR(tot)}</b> · <b>${fP(p)}</b> · ${falta>=0?t('vb_resta'):t('vb_passou')} <b>${fR(Math.abs(falta))}</b></span></div>
+    <div class="vb-trk"><div class="vb-fill${falta<0?' over':''}" style="width:${Math.min(100,p)}%"></div></div>`;
+}
 function renderMeta(){
+  renderVerba();
   const mk=getMK(); const mt=getMT();
   buildMetaCampFilter();
   const md=getMDforMeta();
