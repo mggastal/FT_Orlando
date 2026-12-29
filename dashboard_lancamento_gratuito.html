@@ -408,6 +408,8 @@ details.desk-only{display:block!important;}
 .lpcmp-tt-row .tt-bar{height:6px;border-radius:3px;}
 .lpcmp-tt-row .tt-v{margin-left:auto;font-weight:600;}
 .lpcmp-tt-row .tt-cpl{width:70px;text-align:right;color:var(--muted);}
+.lpcmp-tt-tot{border-top:1px solid var(--border);margin-top:4px;padding-top:7px;font-weight:700;}
+.lpcmp-tt-tot .tt-name,.lpcmp-tt-tot .tt-v,.lpcmp-tt-tot .tt-cpl{font-weight:700;color:var(--text);}
 .cp-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
 .cp-toggle{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px;box-shadow:var(--sh);}
 .cp-toggle button{border:none;background:transparent;padding:7px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;}
@@ -797,6 +799,8 @@ function _acLct(){ return (typeof AC_DATA_LCT!=='undefined' && AC_DATA_LCT && AC
 const CRIPUB = null;
 const QUALI = null;   // {lançamento: {rows:[{d,c,p,pg,ad,st}], regs:[{d,pg,p}], ok_reg, ok_cor}} → semáforo da pesquisa
 function _ql(){ return (QUALI && QUALI[filtroAtivo]) || null; }
+const LCT_TXCONV = {};   // {lançamento: [verde a partir de, amarelo a partir de]} → meta da taxa de conversão; sem entrada = meta geral
+function _txMeta(){ return (LCT_TXCONV && LCT_TXCONV[filtroAtivo]) || [TX_CONV_BOM,TX_CONV_MEDIO]; }
 const LCT_VERBA = {};   // {lançamento: verba total} → barra de verba na página Meta Ads
 const LCT_LP = {};   // {lançamento: {P1:"A",P2:"B"}} → comparativo de LPs pelo campo PÁGINA (nomenclatura FT)
 function _lpL(){ return (LCT_LP && LCT_LP[filtroAtivo]) || null; }
@@ -1654,7 +1658,7 @@ function buildFunnel(mk){
   const rates=[
     {lbl:t('f_ctr'),     val:mk.ctr,          bom:CTR_BOM,      medio:CTR_MEDIO},
     {lbl:t('f_connect'), val:mk.connect_rate,  bom:CR_BOM,       medio:CR_MEDIO},
-    {lbl:t('f_conv'),    val:mk.tx_conv,       bom:TX_CONV_BOM,  medio:TX_CONV_MEDIO},
+    {lbl:t('f_conv'),    val:mk.tx_conv,       bom:_txMeta()[0],  medio:_txMeta()[1]},
   ];
   const maxOther=Math.max(mk.link_clicks||1,mk.page_view||1,(steps[3].val)||1,1);
   const widths=steps.map((s,i)=>i===0?100:Math.max(12,Math.round((s.val||0)/maxOther*88)));
@@ -1994,7 +1998,7 @@ function _visN(o,crm,ger){
 function campCols(){
   const F=(b,m)=>v=>funnelCls(v,b,m).cls;
   const inv={k:'spend',l:t('col_invest'),f:fR}, lc={k:'lc',l:t('col_cliques'),cls:'cn'}, pv={k:'pv',l:'PV',cls:'cn'},
-    ctr={k:'ctr',l:'CTR',f:fP,cls2:F(CTR_BOM,CTR_MEDIO)}, cr={k:'cr',l:'C.Rate',f:fP,cls2:F(CR_BOM,CR_MEDIO)}, tx=F(TX_CONV_BOM,TX_CONV_MEDIO);
+    ctr={k:'ctr',l:'CTR',f:fP,cls2:F(CTR_BOM,CTR_MEDIO)}, cr={k:'cr',l:'C.Rate',f:fP,cls2:F(CR_BOM,CR_MEDIO)}, tx=F(_txMeta()[0],_txMeta()[1]);
   if(campView==='cmp'&&_temVisoes()) return [inv,lc,pv,ctr,cr,
     {k:'ld_c',l:t('col_leads'),f:fN,g:'c',b:1},{k:'tx_c',l:'Tx.Conv',f:fP,cls2:tx,g:'c'},{k:'cpl_c',l:t('col_cpl'),f:fR,cls2:cplCls,g:'c'},
     {k:'ld_g',l:t('col_leads'),f:fN,g:'g',b:1},{k:'tx_g',l:'Tx.Conv',f:fP,cls2:tx,g:'g'},{k:'cpl_g',l:t('col_cpl'),f:fR,cls2:cplCls,g:'g'},
@@ -2267,7 +2271,7 @@ function renderCripub(){
     {k:'ld',l:t('col_leads'),f:fN,b:1},
     {k:'ctr',l:'CTR',f:fP,c2:v=>funnelCls(v,CTR_BOM,CTR_MEDIO).cls},
     {k:'cr',l:'C.Rate',f:fP,c2:v=>funnelCls(v,CR_BOM,CR_MEDIO).cls},
-    {k:'tx_cv',l:'Tx.Conv',f:fP,c2:v=>funnelCls(v,TX_CONV_BOM,TX_CONV_MEDIO).cls},
+    {k:'tx_cv',l:'Tx.Conv',f:fP,c2:v=>funnelCls(v,_txMeta()[0],_txMeta()[1]).cls},
     {k:'cpl',l:t('col_cpl'),f:fR,c2:cplCls},
     {k:'cpm',l:t('col_cpm'),f:fR,c2:cpmCls},
   ];
@@ -2292,7 +2296,7 @@ function renderCripub(){
     <td class="num">${fN(tot.ld)}</td>
     <td class="num ${funnelCls(tot.ctr,CTR_BOM,CTR_MEDIO).cls}">${fP(tot.ctr)}</td>
     <td class="num ${funnelCls(tot.cr,CR_BOM,CR_MEDIO).cls}">${fP(tot.cr)}</td>
-    <td class="num ${funnelCls(tot.tx_cv,TX_CONV_BOM,TX_CONV_MEDIO).cls}">${fP(tot.tx_cv)}</td>
+    <td class="num ${funnelCls(tot.tx_cv,_txMeta()[0],_txMeta()[1]).cls}">${fP(tot.tx_cv)}</td>
     <td class="num ${cplCls(tot.cpl)}">${fR(tot.cpl)}</td><td class="num">${fR(tot.cpm)}</td></tr>`;
   document.getElementById('cpTbl').innerHTML=cpList.length
     ?`<table style="min-width:1050px"><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table>`
@@ -2621,7 +2625,7 @@ function renderDiarioCharts(){
     cpm:   {bom:null,       medio:null,         inv:true,  avgVal:avgCPM},
     cpl:   {bom:CPL_BOM,    medio:CPL_MEDIO,    inv:true,  avgVal:avgCPL},
     cr:    {bom:CR_BOM,     medio:CR_MEDIO,     inv:false, avgVal:avgCR},
-    tx_cv: {bom:TX_CONV_BOM,medio:TX_CONV_MEDIO,inv:false, avgVal:avgTxCV},
+    tx_cv: {bom:_txMeta()[0],medio:_txMeta()[1],inv:false, avgVal:avgTxCV},
   };
 
   function getMetricColor(id, val){
@@ -3200,7 +3204,7 @@ function renderLp(){
     return `<div class="lpcmp-card">
       <div class="lpcmp-hd">
         <h3>${(A.nome||"").replace(/^LP\s*/i,"Landing Page ")}</h3>
-        <div class="lpcmp-cpl"><b class="${cplCls(cpl)}">${cpl!=null?fR(cpl):'—'}</b><span>${t('crm_kpi_cpl')}</span></div>
+        <div class="lpcmp-cpl"><b class="${cplCls(cpl)}">${cpl!=null?fR(cpl):'—'}</b><span>${currentLang==='ES'?'CPL general':'CPL geral'}</span></div>
       </div>
       <div class="lpcmp-kpis">
         <div class="lpcmp-kpi"><div class="k-l">${t('kpi_invest')}</div><div class="k-v">${fR(A.spend)}</div></div>
@@ -3212,6 +3216,11 @@ function renderLp(){
       <div class="lpcmp-sub">
         <h4>${currentLang==='ES'?'Público caliente × frío':'Público quente × frio'}</h4>
         ${subRows}
+        <div class="lpcmp-tt-row lpcmp-tt-tot">
+          <span class="tt-name">${currentLang==='ES'?'General':'Geral'}</span>
+          <span class="tt-v">${fN(A.ld)} ${(temAC?t('crm_col_real'):t('f_leads')).toLowerCase()}</span>
+          <span class="tt-cpl">${cpl!=null?fR(cpl):'—'}</span>
+        </div>
       </div>
     </div>`;
   }

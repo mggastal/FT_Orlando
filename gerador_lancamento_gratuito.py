@@ -62,6 +62,9 @@ LCT_AUTO         = ["GR15"]           # botão oculto até existir gasto do lan�
 LCT_META_ONLY    = ["PERPETUO-GR", "GR15"]   # lançamentos sem Pesquisa/LPs/aba CRM (layout enxuto)
 LCT_INICIO       = {"GR15": "2026-12-26"}   # abertura da captação: registros e respostas de antes são teste e ficam fora
 LCT_LP           = {"GR15": {"P1": "A", "P2": "B", "P3": "C"}}   # comparativo de LPs: campo PÁGINA do nome da campanha → landing page
+_TX_GR14         = 7.38                  # taxa de conversão final do GR14 (leads do CRM / page views)
+# Meta da taxa de conversão por lançamento: amarelo a partir da taxa do lançamento anterior, verde 3 pontos acima
+LCT_TXCONV       = {"GR15": [round(_TX_GR14+3,2), _TX_GR14], "GR14": [round(_TX_GR14+3,2), _TX_GR14]}
 LCT_VERBA        = {"GR15": 12000}       # verba total do lançamento → barra na página Meta Ads (cliente pode subir para 15000)
 # Leads do CRM no lugar dos leads do Meta: {label: aba}. A aba tem 1 linha por lead
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
@@ -1240,6 +1243,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"LCT_META_ONLY",   LCT_META_ONLY)
     html=replace_js_const(html,"LCT_LP",          LCT_LP)
     html=replace_js_const(html,"LCT_VERBA",       LCT_VERBA)
+    html=replace_js_const(html,"LCT_TXCONV",      LCT_TXCONV)
     html=replace_js_const(html,"LCT_DISTRIB",     LCT_DISTRIB)
     html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
     html=replace_js_const(html,"AC_DATA_LCT",     AC_DATA_LCT)
