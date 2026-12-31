@@ -174,6 +174,41 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .pl-lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);}
 .pl-pct{font-family:'DM Mono',monospace;font-weight:700;font-size:10px;}
 
+/* PESQUISA COMPARATIVO */
+.pzc-top{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:4px 0 12px;}
+.pzc-ttl{font-size:15px;font-weight:700;color:var(--text);}
+.pzc-nota{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45;max-width:640px;}
+.pzc-leg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.pzc-lg{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.pzc-lg.off{opacity:.45;text-decoration:line-through;}
+.pzc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+td .pzc-dot{margin-right:7px;vertical-align:-1px;}
+.pzc-n{font-weight:500;color:var(--muted);}
+.pzc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px;}
+.pzc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--sh);min-width:0;}
+.pzc-q{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.4;}
+.pzc-duas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.pzc-col{border:1px dashed var(--border);border-radius:10px;padding:10px 8px;min-width:0;}
+.pzc-col.atual{border:2px solid var(--accent);}
+.pzc-ct{font-size:12px;font-weight:700;color:var(--text);text-align:center;margin-bottom:8px;}
+.pzc-cw{position:relative;width:100%;}
+.pzc-tw{overflow-x:auto;}
+.pzc-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.pzc-tbl th{font-size:11px;color:var(--muted);font-weight:700;padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+.pzc-tbl td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;}
+.pzc-tbl th:first-child,.pzc-tbl td:first-child{text-align:left;}
+.pzc-tbl td:first-child{white-space:normal;color:var(--text);}
+.pzc-tbl td.atual{color:var(--text);font-weight:700;}
+.pzc-tbl tr:last-child td{border-bottom:0;}
+.pzc-more{border:0;background:none;padding:0;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--accent,#B8860B);margin-top:10px;display:block;margin-left:auto;}
+.pc-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 12px;}
+.pc-v{font-size:26px;font-weight:700;line-height:1.1;}
+.pc-l{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:12px;font-weight:600;color:var(--text);margin-top:4px;}
+.pc-bar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;}
+.pzc-sec{font-size:15px;font-weight:700;color:var(--text);margin:6px 0 12px;}
+@media(max-width:1100px){.pzc-grid{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:480px){.pzc-card{padding:12px;}.pzc-duas{grid-template-columns:1fr;}.pzc-tbl th,.pzc-tbl td{padding:6px 5px;}}
+
 /* PESQUISA FILTROS */
 .pes-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
 .filter-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:var(--sh);}
@@ -806,7 +841,9 @@ details.desk-only{display:block!important;}
           </div>
         </div>
       </details>
+      <div id="pzcBox"></div>
       <div class="pizza-grid" id="pizzaGrid"></div>
+      <div id="pesCores"></div>
     </div>
 
   </div>
@@ -843,6 +880,7 @@ const QUALI = null;   // {lançamento: {rows:[{d,c,p,pg,ad,st}], regs:[{d,pg,p}]
 function _ql(){ return (QUALI && QUALI[filtroAtivo]) || null; }
 const LCT_TXCONV = {};   // {lançamento: [verde a partir de, amarelo a partir de]} → meta da taxa de conversão; sem entrada = meta geral
 function _txMeta(){ return (LCT_TXCONV && LCT_TXCONV[filtroAtivo]) || [TX_CONV_BOM,TX_CONV_MEDIO]; }
+const PESQ_COMPARA = {};   // {atual: {ant, q:{pergunta:{cats, mp}}}} → comparativo com a pesquisa anterior
 const LCT_COMPARA = [];   // [[anterior, atual], …] → página Comparar lançamentos
 const LCT_VERBA = {};   // {lançamento: verba total} → barra de verba na página Meta Ads
 const LCT_LP = {};   // {lançamento: {P1:"A",P2:"B"}} → comparativo de LPs pelo campo PÁGINA (nomenclatura FT)
@@ -1373,6 +1411,8 @@ const TRANSLATIONS = {
 
 Object.assign(TRANSLATIONS.PT,{nav_cmp:'Comparar',cmp_completo:'Lançamento completo',cmp_mesmos:'Primeiros {n} dias',cmp_nota:'Leads do CRM nos dois lançamentos. Não usa o filtro de data. D1 = primeiro dia com investimento.',cmp_parcial:'O D{n} do {l} ainda está em andamento.',cmp_atual:'atual',cmp_dias:'dias',cmp_m_dias:'Dias de captação',cmp_m_spdia:'Invest. / dia',cmp_m_lddia:'Leads / dia',cmp_m_conv:'Conversão LP',cmp_ch_leads:'Leads acumulados por dia de captação',cmp_ch_cpl:'CPL acumulado por dia de captação',cmp_ch_spend:'Investimento por dia',cmp_ch_cpldia:'CPL do dia'});
 Object.assign(TRANSLATIONS.ES,{nav_cmp:'Comparar',cmp_completo:'Lanzamiento completo',cmp_mesmos:'Primeros {n} días',cmp_nota:'Leads del CRM en los dos lanzamientos. No usa el filtro de fecha. D1 = primer día con inversión.',cmp_parcial:'El D{n} de {l} todavía está en curso.',cmp_atual:'actual',cmp_dias:'días',cmp_m_dias:'Días de captación',cmp_m_spdia:'Inversión / día',cmp_m_lddia:'Leads / día',cmp_m_conv:'Conversión LP',cmp_ch_leads:'Leads acumulados por día de captación',cmp_ch_cpl:'CPL acumulado por día de captación',cmp_ch_spend:'Inversión por día',cmp_ch_cpldia:'CPL del día'});
+Object.assign(TRANSLATIONS.PT,{pc_ttl:'Qualidade dos leads do {a}',pc_nota:'{n} respostas com pontuação. Acompanha o período e os filtros.',pzc_ttl:'{a} em comparação com {b}',pzc_nota:'% das respostas de cada pesquisa. Os filtros e o período mudam só o {a}; o {b} é a pesquisa completa. Faixas agrupadas para ficarem iguais nos dois.',pzc_pizza:'Pizza',pzc_barras:'Barras',pzc_comp:'Comparativo',pzc_resp:'Resposta',pzc_dif:'Diferença',pzc_sec:'Perguntas só do {a}',pzc_outros:'Outros',pzc_kpi:'{b}: {v}',pzc_n:'respostas'});
+Object.assign(TRANSLATIONS.ES,{pc_ttl:'Calidad de los leads del {a}',pc_nota:'{n} respuestas con puntuación. Sigue el período y los filtros.',pzc_ttl:'{a} en comparación con {b}',pzc_nota:'% de las respuestas de cada encuesta. Los filtros y el período cambian solo el {a}; el {b} es la encuesta completa. Rangos agrupados para que sean iguales en los dos.',pzc_pizza:'Circular',pzc_barras:'Barras',pzc_comp:'Comparativo',pzc_resp:'Respuesta',pzc_dif:'Diferencia',pzc_sec:'Preguntas solo del {a}',pzc_outros:'Otros',pzc_kpi:'{b}: {v}',pzc_n:'respuestas'});
 Object.assign(TRANSLATIONS.PT,{"nav_quali": "Qualidade dos Leads", "ql_ttl_cri": "Qualidade por criativo", "ql_ttl_pub": "Qualidade por público", "ql_sub": "custo por cor = investimento ÷ leads daquela cor · clique no cabeçalho p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respostas", "ql_V": "Verde", "ql_A": "Amarelo", "ql_R": "Vermelho", "ql_pv": "% Verde", "ql_cV": "Custo Verde", "ql_cA": "Custo Amarelo", "ql_cR": "Custo Vermelho", "ql_bom": "lead bom", "ql_med": "lead médio", "ql_ruim": "lead ruim", "ql_cada": "por lead", "ql_resp_sub": "{p} dos registros responderam", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos os registros e respostas da página, pagos e orgânicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Outras origens", "ql_nota": "Só conta quem respondeu a pesquisa, então o custo por cor sai maior que o real: use para comparar um anúncio com o outro. O filtro de período usa a data da resposta.", "ql_fora": " E-mail, orgânico e outras origens aparecem abaixo do total e não entram no CPL nem no custo por cor.", "cv_ger": "Gerenciador", "cv_ger_ab": "Ger.", "cv_cmp": "Comparar", "cv_dif": "Diferença", "cv_nota_crm": "Leads que entraram no Active, pela UTM", "cv_nota_ger": "Leads que o Meta atribui no gerenciador", "cv_nota_cmp": "Diferença = leads do CRM menos leads do gerenciador", "temp_conv": "Conv.", "lp_q_resp": "Respostas na pesquisa", "lp_q_de": "{p} dos leads", "lp_q_custo": "invest. ÷ verdes", "ql_reg_ads": "Registros dos anúncios", "ql_resp_ads": "Respostas dos anúncios", "ql_mais": "+{n} de outras origens", "ql_tot_ads": "Total dos anúncios", "ql_tot_geral": "Total geral", "ql_out_ttl": "Outras origens (sem investimento)", "ql_out_meta": "Meta Ads sem anúncio identificado", "ql_out_sem": "Sem origem identificada", "ql_av_cor": "A planilha da pesquisa ainda não está conectada: as cores aparecem assim que a aba for liberada.", "ql_av_reg": "A planilha de registros ainda não está conectada: por enquanto os registros são os leads do Meta."});
 Object.assign(TRANSLATIONS.ES,{"nav_quali": "Calidad de los Leads", "ql_ttl_cri": "Calidad por creativo", "ql_ttl_pub": "Calidad por público", "ql_sub": "coste por color = inversión ÷ leads de ese color · clic en el encabezado p/ ordenar", "ql_reg": "Registros", "ql_resp": "Respuestas", "ql_V": "Verde", "ql_A": "Ámbar", "ql_R": "Rojo", "ql_pv": "% Verde", "ql_cV": "Coste Verde", "ql_cA": "Coste Ámbar", "ql_cR": "Coste Rojo", "ql_bom": "lead bueno", "ql_med": "lead regular", "ql_ruim": "lead malo", "ql_cada": "por lead", "ql_resp_sub": "{p} de los registros respondieron", "ql_pg_ttl": "Página A × Página B", "ql_pg_sub": "todos los registros y respuestas de la página, de pago y orgánicos", "ql_pg": "Página", "ql_pgn": "Página {x}", "ql_outras": "Otros orígenes", "ql_nota": "Solo cuenta quien contestó la encuesta, así que el coste por color sale más alto que el real: sirve para comparar unos anuncios con otros. El filtro de periodo usa la fecha de la respuesta.", "ql_fora": " Email, orgánico y otros orígenes aparecen debajo del total y no entran en el CPL ni en el coste por color.", "cv_ger": "Administrador", "cv_ger_ab": "Adm.", "cv_cmp": "Comparar", "cv_dif": "Diferencia", "cv_nota_crm": "Leads que entraron en Active, por UTM", "cv_nota_ger": "Leads que Meta atribuye en el administrador", "cv_nota_cmp": "Diferencia = leads del CRM menos leads del administrador", "temp_conv": "Conv.", "lp_q_resp": "Respuestas en la encuesta", "lp_q_de": "{p} de los leads", "lp_q_custo": "inversión ÷ verdes", "ql_reg_ads": "Registros de los anuncios", "ql_resp_ads": "Respuestas de los anuncios", "ql_mais": "+{n} de otros orígenes", "ql_tot_ads": "Total de los anuncios", "ql_tot_geral": "Total general", "ql_out_ttl": "Otros orígenes (sin inversión)", "ql_out_meta": "Meta Ads sin anuncio identificado", "ql_out_sem": "Sin origen identificado", "ql_av_cor": "La hoja de la encuesta aún no está conectada: los colores aparecerán en cuanto se autorice la pestaña.", "ql_av_reg": "La hoja de registros aún no está conectada: por ahora los registros son los leads de Meta."});
 Object.assign(TRANSLATIONS.PT,{'lct_nome_DISTRIBUIÇÃO':'DISTRIBUIÇÃO',nav_distrib:'Distribuição',ds_todas:'Todas',ds_inv:'Investimento',ds_imp:'Impressões',ds_cpm:'CPM',
@@ -2757,10 +2797,11 @@ function renderPesquisa(){
   const srcLd=_pesL()?_acLct():(AC_DATA||null);
   if(srcLd&&srcLd.raw) totalLeads=srcLd.raw.filter(r=>_acInPeriodo(r.d)).length;
   const taxa=totalLeads>0?r2(resp/totalLeads*100):null;
+  const _c=pzcCfg(), _a=_c&&pzcAnt(_c), kA=v=>_a?`<div class="kpi-sub" style="font-weight:600">${t('pzc_kpi').replace('{b}',_c.ant).replace('{v}',v)}</div>`:'';
   document.getElementById('pesKpis').innerHTML=`
-    <div class="kpi" style="--kc:#3b82f6"><div class="kpi-lbl">${t('p_respostas')}</div><div class="kpi-val">${fN(resp)}</div><div class="kpi-sub">${t('p_na_pesq')}</div></div>
-    <div class="kpi" style="--kc:#334155"><div class="kpi-lbl">${t('p_total_leads')}</div><div class="kpi-val">${fN(totalLeads)}</div><div class="kpi-sub">${t('p_captados')}</div></div>
-    <div class="kpi" style="--kc:#059669"><div class="kpi-lbl">${t('p_taxa')}</div><div class="kpi-val">${taxa!=null?taxa+'%':'—'}</div><div class="kpi-sub">${t('p_resp_leads')}</div></div>`;
+    <div class="kpi" style="--kc:#3b82f6"><div class="kpi-lbl">${t('p_respostas')}</div><div class="kpi-val">${fN(resp)}</div><div class="kpi-sub">${t('p_na_pesq')}</div>${kA(_a&&fN(_a.total))}</div>
+    <div class="kpi" style="--kc:#334155"><div class="kpi-lbl">${t('p_total_leads')}</div><div class="kpi-val">${fN(totalLeads)}</div><div class="kpi-sub">${t('p_captados')}</div>${kA(_a&&fN(_a.total_leads))}</div>
+    <div class="kpi" style="--kc:#059669"><div class="kpi-lbl">${t('p_taxa')}</div><div class="kpi-val">${taxa!=null?taxa+'%':'—'}</div><div class="kpi-sub">${t('p_resp_leads')}</div>${kA(_a&&_a.total_leads>0?r2(_a.total/_a.total_leads*100)+'%':'—')}</div>`;
   buildUtmFilters();
   buildPizzas();
 }
@@ -2889,8 +2930,10 @@ function buildPizzas(){
   if(_jan){ rows=rows.filter(r=>!r._d || _jan.has(r._d)); }
   document.getElementById('pesCount').textContent=`${rows.length} ${t('p_selecionados')}`;
   renderPesDaily(rows);
+  const naComp=renderPzc(rows);
+  renderPesCores(rows);
   const grid=document.getElementById('pizzaGrid');
-  grid.innerHTML=_pes().perguntas.map((p,i)=>`
+  grid.innerHTML=_pes().perguntas.map((p,i)=>naComp.has(p)?'':`
     <div class="pz-card" onclick="openDrill(${i})">
       <div class="pz-q">${cleanQ(p)}</div>
       <div class="pz-cw"><canvas id="pz_${i}"></canvas></div>
@@ -2898,6 +2941,7 @@ function buildPizzas(){
       <div class="pz-more">${t('drill_abrir')} →</div>
     </div>`).join('');
   _pes().perguntas.forEach((p,i)=>{
+    if(naComp.has(p)) return;
     const counts={};
     rows.forEach(r=>{if(r[p]&&r[p]!=='null'&&r[p]!=='undefined') counts[r[p]]=(counts[r[p]]||0)+1;});
     const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
@@ -2921,6 +2965,91 @@ function buildPizzas(){
   });
 }
 
+
+// % de verde, amarelo e vermelho das respostas do período/filtro (só lançamentos com pontuação)
+function renderPesCores(rows){
+  const box=document.getElementById('pesCores'), K=[['VERDE','V','#059669'],['ÁMBAR','A','#d97706'],['ROJO','R','#dc2626']];
+  const n=K.map(k=>rows.filter(r=>r.color===k[0]).length), tot=n.reduce((a,b)=>a+b,0);
+  if(!tot){ box.innerHTML=''; return; }
+  const p=n.map(v=>v/tot*100);
+  box.innerHTML=`<div class="pzc-card" style="margin-bottom:18px"><div class="pzc-ttl">${t('pc_ttl').replace('{a}',filtroAtivo)}</div><div class="pzc-nota">${t('pc_nota').replace('{n}',fN(tot))}</div>
+    <div class="pc-kpis">${K.map((k,i)=>`<div><div class="pc-v" style="color:${k[2]}">${p[i].toFixed(1)}%</div><div class="pc-l"><span class="pzc-dot" style="background:${k[2]}"></span>${t('ql_'+k[1])} <span class="pzc-n">${fN(n[i])}</span></div></div>`).join('')}</div>
+    <div class="pc-bar">${K.map((k,i)=>n[i]?`<div style="width:${p[i]}%;background:${k[2]}"></div>`:'').join('')}</div></div>`;
+}
+
+// ═══ PESQUISA ATUAL × ANTERIOR (formato do Lancemos: pizza, barras ou comparativo) ═══
+const PZC_COR=['#B8860B','#94a3b8'];   // atual, anterior (mesmas cores da página Comparar)
+const PZC_PAL=['#2a78d6','#eb6834','#1baf7a','#c98500','#d55181','#6d5bd0','#94a3b8'];
+let pzcModo='comp', pzcOff=new Set(), pzcSort={};
+function pzcCfg(){ return _pesL()?((typeof PESQ_COMPARA!=='undefined'&&PESQ_COMPARA)||{})[filtroAtivo]||null:null; }
+function pzcAnt(c){ const a=(PESQUISA_LCT&&PESQUISA_LCT[c.ant])||PESQUISA; return a&&a.rows&&a.rows.length?a:null; }
+function pzcSet(m){ pzcModo=m; buildPizzas(); }
+function pzcTog(i){ if(pzcOff.has(i)) pzcOff.delete(i); else if(!pzcOff.size) pzcOff.add(i); buildPizzas(); }
+function pzcOrd(q,c){ const s=pzcSort[q]; pzcSort[q]=s&&s.c===c?(s.d===-1?{c,d:1}:null):{c,d:-1}; buildPizzas(); }
+function pzcConta(rows,p,q){
+  const out=new Array(q.cats.length+1).fill(0);   // última posição = Outros
+  rows.forEach(r=>{ const k=Object.keys(r).find(x=>cleanQ(x)===cleanQ(p)); const v=k&&_drOk(r[k])?cleanQ(r[k]):''; if(!v) return;
+    const i=q.cats.indexOf(q.mp[v]||v); out[i<0?q.cats.length:i]++; });
+  return out;
+}
+function renderPzc(rows){
+  const box=document.getElementById('pzcBox'), usadas=new Set();
+  Object.keys(PC).filter(k=>k.startsWith('pzc_')).forEach(k=>{try{PC[k].destroy();}catch(e){} delete PC[k];});
+  const cfg=pzcCfg(), ant=cfg&&pzcAnt(cfg);
+  if(!ant){ box.innerHTML=''; return usadas; }
+  const nomes=[filtroAtivo,cfg.ant], tx=k=>t(k).replaceAll('{a}',nomes[0]).replaceAll('{b}',nomes[1]);
+  const D=[];
+  _pes().perguntas.forEach((p,qi)=>{
+    const k=Object.keys(cfg.q).find(x=>cleanQ(x)===cleanQ(p)); if(!k) return;
+    const q=cfg.q[k], b=pzcConta(ant.rows,p,q); if(!b.some(v=>v>0)) return;
+    const a=pzcConta(rows,p,q), ta=a.reduce((x,y)=>x+y,0), tb=b.reduce((x,y)=>x+y,0);
+    const L=[...q.cats,t('pzc_outros')].map((c,i)=>({c,i,a:a[i],b:b[i],pa:ta?a[i]/ta*100:null,pb:b[i]/tb*100})).filter(l=>l.i<q.cats.length||l.a||l.b);
+    L.forEach(l=>l.d=l.pa==null?null:l.pa-l.pb);
+    usadas.add(p); D.push({p,qi,k,L,n:[ta,tb]});
+  });
+  if(!D.length){ box.innerHTML=''; return usadas; }
+  const vis=i=>!pzcOff.has(i), fp=x=>x==null?'—':x.toFixed(1)+'%', comp=pzcModo==='comp';
+  box.innerHTML=`<div class="pzc-top"><div><div class="pzc-ttl">${tx('pzc_ttl')}</div><div class="pzc-nota">${tx('pzc_nota')}</div></div>
+    <div class="cp-toggle">${['comp','barras','pizza'].map(m=>`<button class="${pzcModo===m?'on':''}" onclick="pzcSet('${m}')">${t('pzc_'+m)}</button>`).join('')}</div></div>
+    ${comp?`<div class="pzc-leg">${nomes.map((n,i)=>`<button class="pzc-lg${vis(i)?'':' off'}" onclick="pzcTog(${i})"><span class="pzc-dot" style="background:${PZC_COR[i]}"></span>${n} <span class="pzc-n">${fN(i?ant.rows.length:rows.length)} ${t('pzc_n')}</span></button>`).join('')}</div>`:''}
+    <div class="pzc-grid">${D.map((d,di)=>{
+      const s=pzcSort[d.k], T=[...d.L];
+      if(s) T.sort((x,y)=>(s.c==='c'?-x.c.localeCompare(y.c):(x[s.c]??-1e9)-(y[s.c]??-1e9))*s.d);
+      const th=(c,l)=>`<th onclick="pzcOrd('${d.k.replace(/'/g,"\\'")}','${c}')">${l}${s&&s.c===c?(s.d<0?' ↓':' ↑'):''}</th>`;
+      const h=d.L.length*(comp?46:28)+12;
+      const graf=comp?`<div class="pzc-cw" style="height:${h}px;margin-bottom:10px"><canvas id="pzc_${di}_c"></canvas></div>`
+        :`<div class="pzc-duas">${nomes.map((n,i)=>`<div class="pzc-col${i?'':' atual'}"><div class="pzc-ct">${n} <span class="pzc-n">${fN(d.n[i])} ${t('pzc_n')}</span></div><div class="pzc-cw" style="height:${pzcModo==='pizza'?170:h}px">${d.n[i]?`<canvas id="pzc_${di}_${i}"></canvas>`:''}</div></div>`).join('')}</div>`;
+      return `<div class="pzc-card"><div class="pzc-q">${cleanQ(d.p)}</div>${graf}
+        <div class="pzc-tw"><table class="pzc-tbl"><thead><tr>${th('c',t('pzc_resp'))}${th('pa',nomes[0])}${th('pb',nomes[1])}${th('d',t('pzc_dif'))}</tr></thead><tbody>${T.map(l=>`<tr><td>${comp?'':`<span class="pzc-dot" style="background:${PZC_PAL[l.i%PZC_PAL.length]}"></span>`}${l.c}</td><td class="atual" title="${l.a}">${fp(l.pa)}</td><td title="${l.b}">${fp(l.pb)}</td><td>${l.d==null?'—':(l.d>0?'+':'')+l.d.toFixed(1)+' pp'}</td></tr>`).join('')}</tbody></table></div>
+        <button class="pzc-more" onclick="openDrill(${d.qi})">${t('drill_abrir')} →</button></div>`;
+    }).join('')}</div>
+    ${_pes().perguntas.some(p=>!usadas.has(p))?`<div class="pzc-sec">${tx('pzc_sec')}</div>`:''}`;
+  const curto=s=>{ const w=innerWidth<560?20:30; return s.length>w?s.slice(0,w-1)+'…':s; };
+  const rot={anchor:'end',align:'end',offset:3,clip:false,color:TXT(),font:{size:11,weight:'bold'},formatter:v=>v.toFixed(0)+'%'};
+  D.forEach((d,di)=>{
+    const labs=d.L.map(l=>l.c), P=[d.L.map(l=>l.pa),d.L.map(l=>l.pb)], N=[d.L.map(l=>l.a),d.L.map(l=>l.b)];
+    const mx=Math.max(...P.flat().filter(v=>v!=null),5)*1.18;
+    const base={responsive:true,maintainAspectRatio:false,animation:false};
+    const tip=i=>({callbacks:{label:c=>`${nomes[i(c)]}: ${fN(N[i(c)][c.dataIndex])} (${fp(P[i(c)][c.dataIndex])})`}});
+    if(comp){
+      const el=document.getElementById(`pzc_${di}_c`), ser=[0,1].filter(i=>vis(i)&&d.n[i]);
+      PC[el.id]=new Chart(el,{type:'bar',data:{labels:labs,datasets:ser.map(i=>({data:P[i],backgroundColor:PZC_COR[i],borderRadius:4,barPercentage:.92,categoryPercentage:.8}))},
+        options:{...base,indexAxis:'y',layout:{padding:{right:6}},scales:{x:{display:false,min:0,max:mx},y:{grid:{display:false},border:{display:false},ticks:{color:TXT(),font:{size:11},autoSkip:false,callback:function(v){return curto(this.getLabelForValue(v));}}}},
+          plugins:{legend:{display:false},tooltip:tip(c=>ser[c.datasetIndex]),datalabels:{...rot,display:()=>showLabels}}}});
+      return;
+    }
+    [0,1].forEach(i=>{
+      const el=document.getElementById(`pzc_${di}_${i}`); if(!el) return;
+      const cores=d.L.map(l=>PZC_PAL[l.i%PZC_PAL.length]);
+      PC[el.id]=pzcModo==='barras'
+        ?new Chart(el,{type:'bar',data:{labels:labs,datasets:[{data:P[i],backgroundColor:cores,borderRadius:4,barPercentage:.8,categoryPercentage:.95}]},
+          options:{...base,indexAxis:'y',scales:{x:{display:false,min:0,max:mx*1.1},y:{display:false}},plugins:{legend:{display:false},tooltip:tip(()=>i),datalabels:{...rot,display:()=>showLabels}}}})
+        :new Chart(el,{type:'doughnut',data:{labels:labs,datasets:[{data:N[i],backgroundColor:cores,borderWidth:0}]},
+          options:{...base,cutout:'52%',plugins:{legend:{display:false},tooltip:tip(()=>i),datalabels:{display:c=>showLabels&&P[i][c.dataIndex]>=7,color:'#fff',font:{size:11,weight:'bold'},formatter:(v,c)=>P[i][c.dataIndex].toFixed(0)+'%'}}}});
+    });
+  });
+  return usadas;
+}
 
 // ═══ DRILL-DOWN PESQUISA (modal por pergunta × origem) ═══
 // Tabela de calor: linhas = origem, colunas = respostas, 1ª linha = média geral para comparar.

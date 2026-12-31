@@ -66,6 +66,20 @@ _TX_GR14         = 7.38                  # taxa de conversão final do GR14 (lea
 # Meta da taxa de conversão por lançamento: amarelo a partir da taxa do lançamento anterior, verde 3 pontos acima
 LCT_TXCONV       = {"GR15": [round(_TX_GR14+3,2), _TX_GR14], "GR14": [round(_TX_GR14+3,2), _TX_GR14]}
 LCT_COMPARA      = [["GR14", "GR15"]]   # [[anterior, atual]] → página Comparar lançamentos
+# Pesquisa atual × pesquisa do lançamento anterior (mesmo formato do Lancemos). As faixas mudaram de um formulário
+# para o outro, então cada grupo soma só faixas que fecham exatamente nos dois. Resposta fora da lista = "Otros".
+_PZ_I, _PZ_35, _PZ_45, _PZ_55, _PZ_15, _PZ_30, _PZ_100 = "Interiorismo / diseño de interiores", "Entre 35 y 44", "Entre 45 y 54", "55 o más", "Más de 15", "Hasta 30.000 €/año", "Entre 50.000 y 100.000 €/año"
+PESQ_COMPARA     = {"GR15": {"ant": "GR14", "q": {
+    "¿A qué te dedicas?": {"cats": [_PZ_I, "Arquitectura", "Estudiante (aún no trabajo)"],
+        "mp": {_PZ_I+", con estudio propio": _PZ_I, _PZ_I+", por cuenta ajena": _PZ_I}},
+    "¿Qué edad tienes?": {"cats": ["Menos de 25", "Entre 25 y 34", _PZ_35, _PZ_45, _PZ_55],
+        "mp": {"Entre 35 y 39": _PZ_35, "Entre 40 y 44": _PZ_35, "Entre 45 y 49": _PZ_45, "Entre 50 y 54": _PZ_45, "Más de 55": _PZ_55}},
+    "Años de experiencia en el sector": {"cats": ["Aún no ejerzo", "Menos de 1", "Entre 1 y 5", "Entre 6 y 15", _PZ_15],
+        "mp": {"Entre 6 y 10": "Entre 6 y 15", "Entre 11 y 15": "Entre 6 y 15", "Entre 16 y 20": _PZ_15, "Más de 20": _PZ_15}},
+    "¿Cuánto facturas al año?": {"cats": ["Todavía no facturo", _PZ_30, "Entre 30.000 y 50.000 €/año", _PZ_100, "Entre 100.000 y 250.000 €/año", "Más de 250.000 €/año"],
+        "mp": {"Menos de 10.000 €/año": _PZ_30, "Entre 10.000 y 30.000 €/año": _PZ_30, "Menos de 15.000 €/año": _PZ_30, "Entre 15.000 y 30.000 €/año": _PZ_30,
+               "Entre 50.000 y 75.000 €/año": _PZ_100, "Entre 75.000 y 100.000 €/año": _PZ_100}},
+}}}
 LCT_VERBA        = {"GR15": 12000}       # verba total do lançamento → barra na página Meta Ads (cliente pode subir para 15000)
 # Leads do CRM no lugar dos leads do Meta: {label: aba}. A aba tem 1 linha por lead
 # (Fecha, utm_campaign, utm_term = público, utm_content = anúncio). Os leads do Meta desses
@@ -1245,6 +1259,7 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, pes, l
     html=replace_js_const(html,"LCT_LP",          LCT_LP)
     html=replace_js_const(html,"LCT_VERBA",       LCT_VERBA)
     html=replace_js_const(html,"LCT_COMPARA",     LCT_COMPARA)
+    html=replace_js_const(html,"PESQ_COMPARA",    PESQ_COMPARA)
     html=replace_js_const(html,"LCT_TXCONV",      LCT_TXCONV)
     html=replace_js_const(html,"LCT_DISTRIB",     LCT_DISTRIB)
     html=replace_js_const(html,"DISTRIB",         distrib if distrib else False)
