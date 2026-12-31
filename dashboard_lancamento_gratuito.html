@@ -2980,7 +2980,7 @@ function renderPesCores(rows){
 // ═══ PESQUISA ATUAL × ANTERIOR (formato do Lancemos: pizza, barras ou comparativo) ═══
 const PZC_COR=['#B8860B','#94a3b8'];   // atual, anterior (mesmas cores da página Comparar)
 const PZC_PAL=['#2a78d6','#eb6834','#1baf7a','#c98500','#d55181','#6d5bd0','#94a3b8'];
-let pzcModo='comp', pzcOff=new Set(), pzcSort={};
+let pzcModo='pizza', pzcOff=new Set(), pzcSort={};
 function pzcCfg(){ return _pesL()?((typeof PESQ_COMPARA!=='undefined'&&PESQ_COMPARA)||{})[filtroAtivo]||null:null; }
 function pzcAnt(c){ const a=(PESQUISA_LCT&&PESQUISA_LCT[c.ant])||PESQUISA; return a&&a.rows&&a.rows.length?a:null; }
 function pzcSet(m){ pzcModo=m; buildPizzas(); }
@@ -3010,7 +3010,7 @@ function renderPzc(rows){
   if(!D.length){ box.innerHTML=''; return usadas; }
   const vis=i=>!pzcOff.has(i), fp=x=>x==null?'—':x.toFixed(1)+'%', comp=pzcModo==='comp';
   box.innerHTML=`<div class="pzc-top"><div><div class="pzc-ttl">${tx('pzc_ttl')}</div><div class="pzc-nota">${tx('pzc_nota')}</div></div>
-    <div class="cp-toggle">${['comp','barras','pizza'].map(m=>`<button class="${pzcModo===m?'on':''}" onclick="pzcSet('${m}')">${t('pzc_'+m)}</button>`).join('')}</div></div>
+    <div class="cp-toggle">${['pizza','barras','comp'].map(m=>`<button class="${pzcModo===m?'on':''}" onclick="pzcSet('${m}')">${t('pzc_'+m)}</button>`).join('')}</div></div>
     ${comp?`<div class="pzc-leg">${nomes.map((n,i)=>`<button class="pzc-lg${vis(i)?'':' off'}" onclick="pzcTog(${i})"><span class="pzc-dot" style="background:${PZC_COR[i]}"></span>${n} <span class="pzc-n">${fN(i?ant.rows.length:rows.length)} ${t('pzc_n')}</span></button>`).join('')}</div>`:''}
     <div class="pzc-grid">${D.map((d,di)=>{
       const s=pzcSort[d.k], T=[...d.L];
